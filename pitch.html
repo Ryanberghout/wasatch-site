@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasatch Ad Co — Interactive Pitch &amp; ROI Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          navy: '#14304f',
+          'navy-dark': '#0e233a',
+          orange: '#ff7a1a',
+          'orange-hover': '#e5680d',
+          canvas: '#f5f7fa',
+          charcoal: '#1e293b',
+          slateMuted: '#55606d',
+          success: '#15803d',
+        },
+        fontFamily: {
+          display: ['Archivo', 'system-ui', 'sans-serif'],
+          body: ['Dyslexie', 'Lexend', 'system-ui', '-apple-system', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    font-family: 'Dyslexie', 'Lexend', system-ui, -apple-system, sans-serif;
+    background-color: #f5f7fa;
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-display {
+    font-family: 'Archivo', system-ui, sans-serif;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Custom clean range slider */
+  input[type="range"].wac-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #dbe2ea;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"].wac-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ff7a1a;
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(20, 48, 79, 0.35);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  input[type="range"].wac-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+  input[type="range"].wac-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #ff7a1a;
+    border: 3px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(20, 48, 79, 0.35);
+    cursor: pointer;
+  }
+
+  /* Smooth bar transitions */
+  .bar-fill {
+    transition: width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Print / PDF Styles */
+  @media print {
+    body {
+      background: #ffffff !important;
+      color: #1e293b !important;
+    }
+    .no-print {
+      display: none !important;
+    }
+    .print-break-avoid {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    header {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    * {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-navy text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <svg class="w-11 h-9 flex-shrink-0" viewBox="0 0 120 96" aria-hidden="true">
+          <path d="M4 92 L40 44 L58 66 L84 30 L116 92 Z" fill="#ffffff"/>
+          <path d="M14 82 L40 52 L58 74 L92 30" stroke="#14304f" stroke-width="15" fill="none" stroke-linecap="square"/>
+          <path d="M14 82 L40 52 L58 74 L92 30" stroke="#ff7a1a" stroke-width="8" fill="none" stroke-linecap="square"/>
+          <path d="M84 23 L102 17 L100 36 Z" fill="#ff7a1a"/>
+        </svg>
+        <div>
+          <div class="font-display font-black text-xl sm:text-2xl tracking-tight leading-none">
+            Wasatch <span class="text-orange">Ad Co</span>
+          </div>
+          <div class="text-xs text-slate-300 mt-0.5 hidden sm:block">Interactive Pitch &amp; ROI Calculator</div>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 no-print">
+        <button id="btnPresentation" type="button"
+          class="px-3.5 py-2 rounded-lg text-sm font-semibold border border-white/25 bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>
+          </svg>
+          <span id="btnPresentationLabel">Presentation Mode</span>
+        </button>
+
+        <button id="btnCopySummary" type="button"
+          class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-orange hover:bg-orange-hover text-white transition flex items-center gap-2 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span id="btnCopyLabel">Copy Follow-Up Summary</span>
+        </button>
+
+        <button id="btnPrint" type="button"
+          class="px-3.5 py-2 rounded-lg text-sm font-semibold border border-white/25 bg-transparent hover:bg-white/10 text-white transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- QUICK PROSPECT SETUP BAR (Collapsible in Presentation Mode) -->
+    <section id="setupBar" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 no-print transition-all">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-orange"></span>
+          <h2 class="font-display font-extrabold text-navy text-lg tracking-tight">Quick Prospect Setup</h2>
+        </div>
+
+        <!-- Trade Preset Pills -->
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Trade presets">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slateMuted mr-1">Trade:</span>
+          <button type="button" data-trade="garage" class="trade-pill px-3.5 py-1.5 rounded-full text-sm font-semibold transition">Garage Door</button>
+          <button type="button" data-trade="hvac" class="trade-pill px-3.5 py-1.5 rounded-full text-sm font-semibold transition">HVAC</button>
+          <button type="button" data-trade="plumbing" class="trade-pill px-3.5 py-1.5 rounded-full text-sm font-semibold transition">Plumbing</button>
+          <button type="button" data-trade="roofing" class="trade-pill px-3.5 py-1.5 rounded-full text-sm font-semibold transition">Roofing</button>
+        </div>
+      </div>
+
+      <!-- Inputs Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+        <div>
+          <label for="inBizName" class="block text-xs font-semibold text-slateMuted mb-1">Business Name</label>
+          <input id="inBizName" type="text" value="Peak Garage Doors"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-charcoal focus:border-navy focus:ring-2 focus:ring-navy/15 outline-none">
+        </div>
+
+        <div>
+          <label for="inArea" class="block text-xs font-semibold text-slateMuted mb-1">Service Area / City</label>
+          <input id="inArea" type="text" value="Draper &amp; Salt Lake Valley"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-charcoal focus:border-navy focus:ring-2 focus:ring-navy/15 outline-none">
+        </div>
+
+        <div>
+          <label for="inOffer" class="block text-xs font-semibold text-slateMuted mb-1">Front-End Offer</label>
+          <input id="inOffer" type="text" value="$89 25-Point Tune-Up"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium text-charcoal focus:border-navy focus:ring-2 focus:ring-navy/15 outline-none">
+        </div>
+
+        <div>
+          <label for="inFeeSelect" class="block text-xs font-semibold text-slateMuted mb-1">Monthly Management Fee</label>
+          <div class="flex gap-2">
+            <select id="inFeeSelect"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium text-charcoal bg-white focus:border-navy focus:ring-2 focus:ring-navy/15 outline-none">
+              <option value="650" selected>$650 (Founding)</option>
+              <option value="1500">$1,500 (Standard)</option>
+              <option value="1750">$1,750 (Growth)</option>
+              <option value="custom">Custom...</option>
+            </select>
+            <input id="inFeeCustom" type="number" min="0" step="50" value="650" aria-label="Custom monthly fee"
+              class="hidden w-24 rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm font-semibold tabular text-charcoal focus:border-navy outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slateMuted mb-1">Job / Truck Photo (Optional)</label>
+          <div class="flex items-center gap-2">
+            <label for="inPhoto"
+              class="flex-1 cursor-pointer text-center px-3 py-2.5 rounded-xl border border-dashed border-slate-400 hover:border-orange hover:bg-orange/5 text-sm font-semibold text-navy transition">
+              Upload Photo
+            </label>
+            <input id="inPhoto" type="file" accept="image/*" class="hidden">
+            <button id="btnClearPhoto" type="button" title="Remove photo"
+              class="hidden px-3 py-2.5 rounded-xl border border-slate-300 hover:border-red-400 text-xs font-semibold text-slateMuted hover:text-red-600 transition">
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRESENTATION MODE BANNER (Visible only when Setup Bar is collapsed) -->
+    <div id="presBanner" class="hidden items-center justify-between bg-white rounded-xl border border-slate-200 px-5 py-3 shadow-sm">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span class="text-xs font-bold uppercase tracking-wider text-orange">Prepared For</span>
+        <span id="presBizName" class="font-display font-black text-navy text-xl">Peak Garage Doors</span>
+        <span class="text-slate-300 hidden sm:inline">|</span>
+        <span id="presArea" class="text-sm font-medium text-slateMuted">Draper &amp; Salt Lake Valley</span>
+      </div>
+      <span id="presOfferBadge" class="text-xs font-bold bg-navy/10 text-navy px-3 py-1 rounded-full">$89 25-Point Tune-Up</span>
+    </div>
+
+    <!-- MAIN SPLIT-SCREEN WORKSPACE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: LIVE FACEBOOK AD MOCKUP (5 cols) -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-break-avoid">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display font-extrabold text-navy text-xl tracking-tight">Live Facebook Ad Mockup</h2>
+          <span class="text-xs font-semibold text-slateMuted bg-canvas px-2.5 py-1 rounded-full border border-slate-200">1:1 Feed Preview</span>
+        </div>
+
+        <!-- Native-looking Facebook Feed Card -->
+        <div class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <!-- FB Card Header -->
+          <div class="p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div id="fbAvatar" class="w-10 h-10 rounded-full bg-navy text-white font-display font-black text-base flex items-center justify-center flex-shrink-0">
+                PG
+              </div>
+              <div class="leading-tight">
+                <div id="fbBizName" class="font-bold text-sm text-charcoal">Peak Garage Doors</div>
+                <div class="text-xs text-slateMuted flex items-center gap-1 mt-0.5">
+                  <span>Sponsored</span>
+                  <span>&middot;</span>
+                  <span id="fbArea">Draper &amp; Salt Lake Valley</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-slate-400 font-bold tracking-widest text-sm select-none">&bull;&bull;&bull;</div>
+          </div>
+
+          <!-- Primary Ad Copy (Inline Editable) -->
+          <div class="px-3.5 pb-3">
+            <div id="fbPrimaryCopy" contenteditable="true" spellcheck="true"
+              aria-label="Editable primary ad copy"
+              class="text-sm text-charcoal leading-relaxed rounded-lg p-1 -m-1 hover:bg-slate-50 focus:bg-orange/5 focus:outline-none focus:ring-2 focus:ring-orange/30 transition">
+            </div>
+          </div>
+
+          <!-- 1:1 Static Ad Graphic -->
+          <div id="adGraphic" class="relative w-full aspect-square bg-navy overflow-hidden flex flex-col justify-between p-6 sm:p-7 select-none">
+            <!-- Left Orange Accent Stripe (Billboard Mode) -->
+            <div id="adStripe" class="absolute left-0 top-0 bottom-0 w-3.5 bg-orange z-10"></div>
+
+            <!-- Uploaded Photo Background + Dark Gradient Overlay -->
+            <img id="adPhotoImg" src="" alt="Uploaded job photo" class="hidden absolute inset-0 w-full h-full object-cover">
+            <div id="adPhotoOverlay" class="hidden absolute inset-0 bg-gradient-to-t from-navy/95 via-navy/65 to-navy/25"></div>
+
+            <!-- Top Row: Local Tag -->
+            <div class="relative z-10 flex items-center justify-between">
+              <span id="adTopCity" class="inline-block bg-white/15 backdrop-blur-sm text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-white/20">
+                Draper &amp; Salt Lake Valley
+              </span>
+            </div>
+
+            <!-- Middle: Bold Hook & Offer Pill -->
+            <div class="relative z-10 my-auto space-y-4 pl-2">
+              <div id="adHookText" class="font-display font-black text-white text-3xl sm:text-4xl leading-[1.06] uppercase tracking-tight drop-shadow-sm">
+                A new spring costs $300+. A tune-up costs $89.
+              </div>
+              <div>
+                <span id="adOfferPill" class="inline-block bg-orange text-white font-display font-extrabold text-base sm:text-lg px-4 py-1.5 rounded-full shadow-md">
+                  $89 25-Point Tune-Up
+                </span>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Business Name + Local Trust -->
+            <div class="relative z-10 pt-3 border-t border-white/25 flex items-center justify-between text-white text-xs sm:text-sm font-bold pl-2">
+              <span id="adFooterBiz">Peak Garage Doors</span>
+              <span class="text-orange">Local &bull; Fast Service</span>
+            </div>
+          </div>
+
+          <!-- FB Link / CTA Bar -->
+          <div class="bg-canvas px-3.5 py-3 flex items-center justify-between gap-3 border-t border-slate-200">
+            <div class="min-w-0">
+              <div class="text-[11px] uppercase tracking-wide text-slateMuted font-semibold">Instant Quote Form</div>
+              <div id="fbHeadline" class="font-bold text-sm text-charcoal truncate">$89 25-Point Tune-Up — Book Today</div>
+            </div>
+            <span class="flex-shrink-0 bg-slate-200 text-charcoal font-bold text-xs px-4 py-2 rounded-lg">
+              Get Quote
+            </span>
+          </div>
+        </div>
+
+        <!-- 3 Clickable Hook Angle Tabs -->
+        <div class="mt-4 no-print">
+          <div class="text-xs font-semibold text-slateMuted mb-2">Swap Ad Hook Angle Live:</div>
+          <div class="grid grid-cols-3 gap-2" role="tablist" aria-label="Hook angles">
+            <button type="button" data-angle="0" class="angle-tab px-2.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition text-center">
+              Price Contrast
+            </button>
+            <button type="button" data-angle="1" class="angle-tab px-2.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition text-center">
+              Pain Question
+            </button>
+            <button type="button" data-angle="2" class="angle-tab px-2.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition text-center">
+              Seasonal
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: LIVE ROI & BREAK-EVEN CALCULATOR (7 cols) -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6 print-break-avoid">
+        <!-- Header + Month 1 vs Ongoing Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display font-extrabold text-navy text-xl tracking-tight">Live ROI &amp; Break-Even Calculator</h2>
+            <p class="text-xs text-slateMuted mt-0.5">Adjust the numbers to match your real job values and close rate.</p>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-canvas p-1 border border-slate-200 no-print" role="group" aria-label="Billing period">
+            <button id="btnMonth1" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+              Month 1 (+$497 Setup)
+            </button>
+            <button id="btnMonth2" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+              Ongoing (Month 2+)
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Range Sliders -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5 bg-canvas rounded-xl p-4 sm:p-5 border border-slate-200">
+          <!-- Slider 1: Average Job Value -->
+          <div>
+            <div class="flex items-baseline justify-between mb-1.5">
+              <label for="slJobVal" class="text-xs font-bold text-navy">Average Job Value</label>
+              <span id="valJobVal" class="font-display font-black text-xl text-navy tabular">$650</span>
+            </div>
+            <input id="slJobVal" type="range" min="200" max="5000" step="50" value="650" class="wac-slider">
+            <div class="flex justify-between text-[11px] text-slateMuted mt-1">
+              <span>$200</span><span>$5,000</span>
+            </div>
+          </div>
+
+          <!-- Slider 2: Monthly Ad Spend -->
+          <div>
+            <div class="flex items-baseline justify-between mb-1.5">
+              <label for="slAdSpend" class="text-xs font-bold text-navy">Monthly Ad Spend (to Meta)</label>
+              <span id="valAdSpend" class="font-display font-black text-xl text-navy tabular">$600</span>
+            </div>
+            <input id="slAdSpend" type="range" min="600" max="2500" step="100" value="600" class="wac-slider">
+            <div class="flex justify-between text-[11px] text-slateMuted mt-1">
+              <span>$600 ($20/day min)</span><span>$2,500</span>
+            </div>
+          </div>
+
+          <!-- Slider 3: Estimated Cost Per Lead -->
+          <div>
+            <div class="flex items-baseline justify-between mb-1.5">
+              <label for="slCpl" class="text-xs font-bold text-navy">Estimated Cost Per Lead</label>
+              <span id="valCpl" class="font-display font-black text-xl text-navy tabular">$30</span>
+            </div>
+            <input id="slCpl" type="range" min="15" max="60" step="5" value="30" class="wac-slider">
+            <div class="flex justify-between text-[11px] text-slateMuted mt-1">
+              <span>$15 (Great)</span><span>$60 (Conservative)</span>
+            </div>
+          </div>
+
+          <!-- Slider 4: Lead-to-Job Close Rate -->
+          <div>
+            <div class="flex items-baseline justify-between mb-1.5">
+              <label for="slClose" class="text-xs font-bold text-navy">Lead-to-Job Close Rate</label>
+              <span id="valClose" class="font-display font-black text-xl text-navy tabular">30%</span>
+            </div>
+            <input id="slClose" type="range" min="10" max="60" step="5" value="30" class="wac-slider">
+            <div class="text-[11px] text-slateMuted mt-1">Calling leads within 5 minutes keeps this high.</div>
+          </div>
+        </div>
+
+        <!-- 4 Big KPI Stat Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col justify-between">
+            <span class="text-xs font-semibold text-slateMuted">Est. Leads / Mo</span>
+            <div id="kpiLeads" class="font-display font-black text-3xl text-navy tabular my-1">20</div>
+            <span class="inline-block w-fit text-[10px] font-bold bg-green-100 text-success px-2 py-0.5 rounded-full">10-Lead Min Guaranteed</span>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col justify-between">
+            <span class="text-xs font-semibold text-slateMuted">Est. Booked Jobs</span>
+            <div id="kpiJobs" class="font-display font-black text-3xl text-navy tabular my-1">6</div>
+            <span id="kpiJobsSub" class="text-[11px] text-slateMuted">at 30% close rate</span>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-3.5 flex flex-col justify-between">
+            <span class="text-xs font-semibold text-slateMuted">Est. Revenue</span>
+            <div id="kpiRev" class="font-display font-black text-3xl text-success tabular my-1">$3,900</div>
+            <span id="kpiRevSub" class="text-[11px] text-slateMuted">from booked jobs</span>
+          </div>
+
+          <div class="rounded-xl border border-navy/20 bg-navy text-white p-3.5 flex flex-col justify-between">
+            <span class="text-xs font-semibold text-slate-300">Return on Spend</span>
+            <div id="kpiRoi" class="font-display font-black text-3xl text-orange tabular my-1">2.2x</div>
+            <span id="kpiNetSub" class="text-[11px] text-slate-300">+$2,153 est. profit</span>
+          </div>
+        </div>
+
+        <!-- Highlighted Break-Even Callout Banner -->
+        <div class="rounded-xl bg-orange/10 border-l-4 border-orange p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-orange text-white flex items-center justify-center flex-shrink-0 font-display font-black text-lg mt-0.5">
+            !
+          </div>
+          <div>
+            <div class="font-display font-extrabold text-navy text-base sm:text-lg leading-snug" id="breakEvenHeadline">
+              You only need 3 booked jobs to cover your entire ad spend and management fee.
+            </div>
+            <p class="text-xs sm:text-sm text-charcoal/85 mt-0.5">
+              Every booked job after that is profit—and repeat customers or referrals from those jobs are pure bonus.
+            </p>
+          </div>
+        </div>
+
+        <!-- Simple Horizontal Visual Bar Chart -->
+        <div class="space-y-3 pt-1">
+          <div class="flex items-center justify-between text-xs font-bold text-navy">
+            <span>Visual Payoff Comparison</span>
+            <span id="chartPeriodNote" class="text-slateMuted font-medium">Month 1 (Includes $497 Setup)</span>
+          </div>
+
+          <!-- Bar 1: Total Monthly Cost -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <span id="barCostLabel" class="font-semibold text-slateMuted">Total Cost (Ad Spend + Fee + Setup)</span>
+              <span id="barCostVal" class="font-display font-extrabold text-navy tabular">$1,747</span>
+            </div>
+            <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div id="barCostFill" class="bar-fill h-full bg-navy rounded-full" style="width: 45%"></div>
+            </div>
+          </div>
+
+          <!-- Bar 2: Estimated Revenue -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs sm:text-sm">
+              <span class="font-semibold text-charcoal">Estimated Revenue from Ads</span>
+              <span id="barRevVal" class="font-display font-extrabold text-success tabular">$3,900</span>
+            </div>
+            <div class="w-full h-5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+              <div id="barRevFill" class="bar-fill h-full bg-success rounded-full" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- BOTTOM SECTION: SIMPLE OFFER & 30-DAY GUARANTEE -->
+    <section class="bg-navy text-white rounded-2xl shadow-md p-6 sm:p-8 space-y-6 print-break-avoid">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/15 pb-4">
+        <div>
+          <span class="inline-block bg-orange text-white text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+            Simple Terms &middot; Zero Fluff
+          </span>
+          <h2 class="font-display font-black text-2xl sm:text-3xl tracking-tight">The Offer &amp; 30-Day Guarantee</h2>
+        </div>
+        <div class="text-sm text-slate-300">
+          Month-to-month &middot; No long-term contracts
+        </div>
+      </div>
+
+      <!-- 3-Column Summary -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white/5 border border-white/15 rounded-xl p-5 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-orange">1. One-Time Setup</div>
+          <div class="font-display font-black text-3xl tabular">$497</div>
+          <p class="text-sm text-slate-200 leading-relaxed">
+            Ads built, landing page or instant lead form, instant text alerts to your phone, speed-to-lead call script, plus Facebook &amp; Google profile tune-up.
+          </p>
+        </div>
+
+        <div class="bg-white/5 border border-white/15 rounded-xl p-5 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-orange">2. Monthly Management</div>
+          <div class="font-display font-black text-3xl tabular"><span id="offerFeeDisplay">$650</span><span class="text-base font-semibold text-slate-300">/mo</span></div>
+          <p class="text-sm text-slate-200 leading-relaxed">
+            Month-to-month, cancel anytime. Weekly campaign management, hook testing, and plain-English reporting. Ad spend is paid directly to Meta.
+          </p>
+        </div>
+
+        <div class="bg-orange/15 border border-orange rounded-xl p-5 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-orange">3. The 30-Day Guarantee</div>
+          <div class="font-display font-black text-2xl leading-tight">10 leads in 30 days, or I work for free.</div>
+          <p class="text-sm text-slate-100 leading-relaxed">
+            If your ads don't bring in at least 10 local leads in your first 30 days, I keep managing your account at $0 until you hit 10. (Requires $20/day ad spend.)
+          </p>
+        </div>
+      </div>
+
+      <!-- 3-Step What Happens Next Bar -->
+      <div class="bg-navy-dark/70 border border-white/10 rounded-xl p-4 sm:p-5">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">What Happens Next</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-orange text-white font-display font-black flex items-center justify-center flex-shrink-0">1</span>
+            <span><strong>Setup invoice today</strong> ($497 via Stripe)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-orange text-white font-display font-black flex items-center justify-center flex-shrink-0">2</span>
+            <span><strong>45-min kickoff call</strong> to lock offer &amp; access</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-full bg-orange text-white font-display font-black flex items-center justify-center flex-shrink-0">3</span>
+            <span><strong>Ads live in ~2 weeks</strong> and leads hit your phone</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-sm text-slateMuted border-t border-slate-200 mt-4">
+    <strong>Ryan Berghout</strong> &middot; Wasatch Ad Co &middot;
+    <a href="tel:+13852690319" class="text-navy font-semibold hover:text-orange transition">(385) 269-0319</a> &middot;
+    <a href="mailto:ryan@wasatchadco.com" class="text-navy font-semibold hover:text-orange transition">ryan@wasatchadco.com</a>
+  </footer>
+
+<script>
+(function() {
+  // Trade Presets with tailored offers, average job values, and 3 high-converting hooks
+  const PRESETS = {
+    garage: {
+      label: 'Garage Door',
+      biz: 'Peak Garage Doors',
+      offer: '$89 25-Point Tune-Up',
+      jobVal: 650,
+      hooks: [
+        'A new spring costs $300+. A tune-up costs $89.',
+        'Does your garage door wake up the whole house?',
+        'Cold Utah mornings snap worn springs. Get checked today.'
+      ],
+      copy: (area, offer) =>
+        `${area} homeowners: don't wait for your garage door to get stuck with your car inside. Book our ${offer} this week and we'll inspect springs, rollers, and opener before a small squeak turns into a big bill. Tap Get Quote for same-week availability.`
+    },
+    hvac: {
+      label: 'HVAC',
+      biz: 'Wasatch Comfort Heating & Air',
+      offer: '$79 Furnace & AC Tune-Up',
+      jobVal: 1200,
+      hooks: [
+        'A $79 tune-up beats a $4,000 emergency breakdown.',
+        'Is one room in your house always freezing?',
+        'Utah weather swings hard. Make sure your system is ready.'
+      ],
+      copy: (area, offer) =>
+        `${area} homeowners: keep your furnace and AC running strong without surprise breakdowns. Grab our ${offer} and our local tech will inspect, clean, and test your system top to bottom. Tap Get Quote to claim a spot this week.`
+    },
+    plumbing: {
+      label: 'Plumbing',
+      biz: 'Valley Pro Plumbing',
+      offer: '$99 Drain Clearing & Inspection',
+      jobVal: 750,
+      hooks: [
+        'Slow drain today. Flooded basement tomorrow. $99 fix.',
+        'Tired of waiting days for a plumber to call back?',
+        'Before freezing temps hit, get your pipes checked fast.'
+      ],
+      copy: (area, offer) =>
+        `${area} homeowners: slow drains and leaky fixtures never fix themselves. Take advantage of our ${offer}—fast, local, upfront pricing with zero surprise fees. Tap Get Quote and we'll text you available times today.`
+    },
+    roofing: {
+      label: 'Roofing',
+      biz: 'Summit Ridge Roofing',
+      offer: 'Free 15-Point Roof Inspection',
+      jobVal: 4500,
+      hooks: [
+        'A $0 inspection now saves a $12,000 leak later.',
+        'Missing shingles after the last Utah windstorm?',
+        'Snow and ice find every weak spot. Check your roof first.'
+      ],
+      copy: (area, offer) =>
+        `${area} homeowners: high winds and heavy snow wear down roofs faster than you think. Book a ${offer} with photos of what we find—no pushy sales pitch, just straight answers. Tap Get Quote to schedule yours.`
+    }
+  };
+
+  // Application State
+  const state = {
+    trade: 'garage',
+    bizName: 'Peak Garage Doors',
+    area: 'Draper & Salt Lake Valley',
+    offer: '$89 25-Point Tune-Up',
+    fee: 650,
+    angleIdx: 0,
+    monthMode: 'month1', // 'month1' | 'ongoing'
+    jobVal: 650,
+    adSpend: 600,
+    cpl: 30,
+    closeRate: 30,
+    presentationMode: false,
+    photoUrl: null,
+    customCopyEdited: false
+  };
+
+  // DOM References
+  const $ = id => document.getElementById(id);
+  const els = {
+    setupBar: $('setupBar'),
+    presBanner: $('presBanner'),
+    presBizName: $('presBizName'),
+    presArea: $('presArea'),
+    presOfferBadge: $('presOfferBadge'),
+    btnPresentation: $('btnPresentation'),
+    btnPresentationLabel: $('btnPresentationLabel'),
+    btnCopySummary: $('btnCopySummary'),
+    btnCopyLabel: $('btnCopyLabel'),
+    btnPrint: $('btnPrint'),
+
+    inBizName: $('inBizName'),
+    inArea: $('inArea'),
+    inOffer: $('inOffer'),
+    inFeeSelect: $('inFeeSelect'),
+    inFeeCustom: $('inFeeCustom'),
+    inPhoto: $('inPhoto'),
+    btnClearPhoto: $('btnClearPhoto'),
+
+    fbAvatar: $('fbAvatar'),
+    fbBizName: $('fbBizName'),
+    fbArea: $('fbArea'),
+    fbPrimaryCopy: $('fbPrimaryCopy'),
+    fbHeadline: $('fbHeadline'),
+    adStripe: $('adStripe'),
+    adPhotoImg: $('adPhotoImg'),
+    adPhotoOverlay: $('adPhotoOverlay'),
+    adTopCity: $('adTopCity'),
+    adHookText: $('adHookText'),
+    adOfferPill: $('adOfferPill'),
+    adFooterBiz: $('adFooterBiz'),
+
+    btnMonth1: $('btnMonth1'),
+    btnMonth2: $('btnMonth2'),
+    slJobVal: $('slJobVal'),
+    slAdSpend: $('slAdSpend'),
+    slCpl: $('slCpl'),
+    slClose: $('slClose'),
+    valJobVal: $('valJobVal'),
+    valAdSpend: $('valAdSpend'),
+    valCpl: $('valCpl'),
+    valClose: $('valClose'),
+
+    kpiLeads: $('kpiLeads'),
+    kpiJobs: $('kpiJobs'),
+    kpiJobsSub: $('kpiJobsSub'),
+    kpiRev: $('kpiRev'),
+    kpiRoi: $('kpiRoi'),
+    kpiNetSub: $('kpiNetSub'),
+    breakEvenHeadline: $('breakEvenHeadline'),
+    chartPeriodNote: $('chartPeriodNote'),
+    barCostLabel: $('barCostLabel'),
+    barCostVal: $('barCostVal'),
+    barCostFill: $('barCostFill'),
+    barRevVal: $('barRevVal'),
+    barRevFill: $('barRevFill'),
+    offerFeeDisplay: $('offerFeeDisplay')
+  };
+
+  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+
+  function initials(name) {
+    const parts = (name || 'WA').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+
+  function calcMetrics() {
+    const setupCost = state.monthMode === 'month1' ? 497 : 0;
+    const totalCost = state.adSpend + state.fee + setupCost;
+    const leads = Math.round(state.adSpend / state.cpl);
+    const jobs = Math.max(0, Math.round(leads * (state.closeRate / 100) * 10) / 10);
+    const rev = jobs * state.jobVal;
+    const roi = totalCost > 0 ? rev / totalCost : 0;
+    const net = rev - totalCost;
+    const breakEvenJobs = state.jobVal > 0 ? Math.ceil(totalCost / state.jobVal) : 1;
+    return { setupCost, totalCost, leads, jobs, rev, roi, net, breakEvenJobs };
+  }
+
+  function render() {
+    const preset = PRESETS[state.trade];
+    const m = calcMetrics();
+
+    // Trade Pills styling
+    document.querySelectorAll('.trade-pill').forEach(btn => {
+      const active = btn.dataset.trade === state.trade;
+      btn.className = 'trade-pill px-3.5 py-1.5 rounded-full text-sm font-semibold transition ' +
+        (active
+          ? 'bg-navy text-white shadow-sm'
+          : 'bg-canvas text-slateMuted hover:bg-slate-200 border border-slate-200');
+    });
+
+    // Angle Tabs styling
+    document.querySelectorAll('.angle-tab').forEach(btn => {
+      const active = Number(btn.dataset.angle) === state.angleIdx;
+      btn.className = 'angle-tab px-2.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold border transition text-center ' +
+        (active
+          ? 'bg-navy text-white border-navy shadow-sm'
+          : 'bg-canvas text-navy border-slate-200 hover:border-navy/40');
+    });
+
+    // Month Toggle styling
+    const m1 = state.monthMode === 'month1';
+    els.btnMonth1.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition ' +
+      (m1 ? 'bg-navy text-white shadow-sm' : 'text-slateMuted hover:text-navy');
+    els.btnMonth2.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition ' +
+      (!m1 ? 'bg-navy text-white shadow-sm' : 'text-slateMuted hover:text-navy');
+
+    // Presentation Mode visibility
+    els.setupBar.classList.toggle('hidden', state.presentationMode);
+    els.presBanner.classList.toggle('hidden', !state.presentationMode);
+    els.presBanner.classList.toggle('flex', state.presentationMode);
+    els.btnPresentationLabel.textContent = state.presentationMode ? 'Edit Setup' : 'Presentation Mode';
+    els.presBizName.textContent = state.bizName || 'Your Business';
+    els.presArea.textContent = state.area || 'Utah';
+    els.presOfferBadge.textContent = state.offer || 'Special Offer';
+
+    // Facebook Ad Mockup
+    const biz = state.bizName.trim() || 'Your Business';
+    const area = state.area.trim() || 'Salt Lake Valley';
+    const offer = state.offer.trim() || '$89 Tune-Up';
+
+    els.fbAvatar.textContent = initials(biz);
+    els.fbBizName.textContent = biz;
+    els.fbArea.textContent = area;
+    els.adTopCity.textContent = area;
+    els.adFooterBiz.textContent = biz;
+    els.adOfferPill.textContent = offer;
+    els.fbHeadline.textContent = `${offer} — Book Today`;
+    els.adHookText.textContent = preset.hooks[state.angleIdx] || preset.hooks[0];
+
+    if (!state.customCopyEdited) {
+      els.fbPrimaryCopy.textContent = preset.copy(area, offer);
+    }
+
+    // Photo state on Ad Graphic
+    if (state.photoUrl) {
+      els.adPhotoImg.src = state.photoUrl;
+      els.adPhotoImg.classList.remove('hidden');
+      els.adPhotoOverlay.classList.remove('hidden');
+      els.adStripe.classList.add('hidden');
+      els.btnClearPhoto.classList.remove('hidden');
+    } else {
+      els.adPhotoImg.classList.add('hidden');
+      els.adPhotoOverlay.classList.add('hidden');
+      els.adStripe.classList.remove('hidden');
+      els.btnClearPhoto.classList.add('hidden');
+    }
+
+    // Sliders readouts
+    els.valJobVal.textContent = money(state.jobVal);
+    els.valAdSpend.textContent = money(state.adSpend);
+    els.valCpl.textContent = money(state.cpl);
+    els.valClose.textContent = state.closeRate + '%';
+
+    // KPI Cards
+    els.kpiLeads.textContent = m.leads;
+    els.kpiJobs.textContent = Number.isInteger(m.jobs) ? m.jobs : m.jobs.toFixed(1);
+    els.kpiJobsSub.textContent = `at ${state.closeRate}% close rate`;
+    els.kpiRev.textContent = money(m.rev);
+    els.kpiRoi.textContent = m.roi.toFixed(1) + 'x';
+    els.kpiNetSub.textContent = (m.net >= 0 ? '+' : '-') + money(Math.abs(m.net)) + ' est. net';
+
+    // Break-Even Banner
+    const jobWord = m.breakEvenJobs === 1 ? 'booked job' : 'booked jobs';
+    els.breakEvenHeadline.textContent =
+      `You only need ${m.breakEvenJobs} ${jobWord} to cover your entire ad spend and management fee.`;
+
+    // Bar Chart
+    const maxVal = Math.max(m.totalCost, m.rev, 1);
+    els.chartPeriodNote.textContent = m1 ? 'Month 1 (Includes $497 Setup)' : 'Ongoing (Month 2+)';
+    els.barCostLabel.textContent = m1
+      ? `Total Cost ($${state.adSpend.toLocaleString()} Ads + $${state.fee.toLocaleString()} Fee + $497 Setup)`
+      : `Total Monthly Cost ($${state.adSpend.toLocaleString()} Ads + $${state.fee.toLocaleString()} Fee)`;
+    els.barCostVal.textContent = money(m.totalCost);
+    els.barRevVal.textContent = money(m.rev);
+    els.barCostFill.style.width = Math.max(4, (m.totalCost / maxVal) * 100) + '%';
+    els.barRevFill.style.width = Math.max(4, (m.rev / maxVal) * 100) + '%';
+
+    // Offer Section Fee Sync
+    els.offerFeeDisplay.textContent = money(state.fee);
+  }
+
+  // Event Listeners: Trade Presets
+  document.querySelectorAll('.trade-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.trade;
+      const p = PRESETS[key];
+      if (!p) return;
+      state.trade = key;
+      state.bizName = p.biz;
+      state.offer = p.offer;
+      state.jobVal = p.jobVal;
+      state.angleIdx = 0;
+      state.customCopyEdited = false;
+
+      els.inBizName.value = state.bizName;
+      els.inOffer.value = state.offer;
+      els.slJobVal.value = state.jobVal;
+      render();
+    });
+  });
+
+  // Event Listeners: Inputs
+  els.inBizName.addEventListener('input', e => { state.bizName = e.target.value; render(); });
+  els.inArea.addEventListener('input', e => { state.area = e.target.value; render(); });
+  els.inOffer.addEventListener('input', e => { state.offer = e.target.value; render(); });
+  els.fbPrimaryCopy.addEventListener('input', () => { state.customCopyEdited = true; });
+
+  els.inFeeSelect.addEventListener('change', e => {
+    if (e.target.value === 'custom') {
+      els.inFeeCustom.classList.remove('hidden');
+      els.inFeeCustom.value = state.fee;
+      els.inFeeCustom.focus();
+    } else {
+      els.inFeeCustom.classList.add('hidden');
+      state.fee = Number(e.target.value) || 650;
+      render();
+    }
+  });
+  els.inFeeCustom.addEventListener('input', e => {
+    state.fee = Math.max(0, Number(e.target.value) || 0);
+    render();
+  });
+
+  // Photo Upload
+  els.inPhoto.addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+    state.photoUrl = URL.createObjectURL(file);
+    render();
+  });
+  els.btnClearPhoto.addEventListener('click', () => {
+    if (state.photoUrl) URL.revokeObjectURL(state.photoUrl);
+    state.photoUrl = null;
+    els.inPhoto.value = '';
+    render();
+  });
+
+  // Angle Tabs
+  document.querySelectorAll('.angle-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.angleIdx = Number(btn.dataset.angle);
+      render();
+    });
+  });
+
+  // Month Toggle
+  els.btnMonth1.addEventListener('click', () => { state.monthMode = 'month1'; render(); });
+  els.btnMonth2.addEventListener('click', () => { state.monthMode = 'ongoing'; render(); });
+
+  // Sliders
+  els.slJobVal.addEventListener('input', e => { state.jobVal = Number(e.target.value); render(); });
+  els.slAdSpend.addEventListener('input', e => { state.adSpend = Number(e.target.value); render(); });
+  els.slCpl.addEventListener('input', e => { state.cpl = Number(e.target.value); render(); });
+  els.slClose.addEventListener('input', e => { state.closeRate = Number(e.target.value); render(); });
+
+  // Presentation Mode
+  els.btnPresentation.addEventListener('click', () => {
+    state.presentationMode = !state.presentationMode;
+    render();
+  });
+
+  // Print / PDF
+  els.btnPrint.addEventListener('click', () => window.print());
+
+  // Copy Follow-Up Summary (iframe-safe execCommand with fallback)
+  els.btnCopySummary.addEventListener('click', () => {
+    const m = calcMetrics();
+    const periodLabel = state.monthMode === 'month1' ? 'Month 1 (includes $497 setup)' : 'Ongoing (Month 2+)';
+    const summary = [
+      `Wasatch Ad Co — Custom Ad Plan for ${state.bizName || 'Your Business'} (${state.area || 'Utah'})`,
+      ``,
+      `FRONT-END OFFER: ${state.offer}`,
+      `AD HOOK: "${PRESETS[state.trade].hooks[state.angleIdx]}"`,
+      ``,
+      `ROI ESTIMATE (${periodLabel}):`,
+      `- Monthly Ad Spend (paid to Meta): ${money(state.adSpend)}`,
+      `- Management Fee: ${money(state.fee)}/mo` + (state.monthMode === 'month1' ? ' + $497 one-time setup' : ''),
+      `- Est. Leads / Month: ~${m.leads} leads (at ${money(state.cpl)}/lead)`,
+      `- Est. Booked Jobs: ~${m.jobs} jobs (at ${state.closeRate}% close rate, ${money(state.jobVal)} avg job)`,
+      `- Est. Monthly Revenue: ${money(m.rev)} (${m.roi.toFixed(1)}x ROI)`,
+      `- Break-Even: Only ${m.breakEvenJobs} booked job${m.breakEvenJobs === 1 ? '' : 's'} covers everything.`,
+      ``,
+      `GUARANTEE: 10 leads in your first 30 days, or I keep working for free until you hit 10. Month-to-month, no long contracts.`,
+      ``,
+      `Ryan Berghout | Wasatch Ad Co | (385) 269-0319 | ryan@wasatchadco.com`
+    ].join('\n');
+
+    const ta = document.createElement('textarea');
+    ta.value = summary;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      els.btnCopyLabel.textContent = 'Copied!';
+      setTimeout(() => { els.btnCopyLabel.textContent = 'Copy Follow-Up Summary'; }, 2200);
+    } catch (err) {
+      els.btnCopyLabel.textContent = 'Copy Failed';
+      setTimeout(() => { els.btnCopyLabel.textContent = 'Copy Follow-Up Summary'; }, 2200);
+    }
+    document.body.removeChild(ta);
+  });
+
+  // Initial Render
+  render();
+})();
+</script>
+</body>
+</html>
