@@ -1,0 +1,2213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wasatch OS — Wasatch Ad Co</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: ['selector', '[data-theme="dark"]'],
+    theme: {
+      extend: {
+        colors: {
+          navy: '#14304f',
+          'navy-dark': '#0e233a',
+          orange: '#ff7a1a',
+          'orange-hover': '#e5680d',
+          canvas: '#f4f6f9',
+          win: '#1b7f53',
+          kill: '#c9382b',
+        },
+        fontFamily: {
+          display: ['Archivo', 'Impact', 'sans-serif'],
+          body: ['Dyslexie', 'Lexend', 'system-ui', 'sans-serif'],
+        }
+      }
+    }
+  };
+</script>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f7;
+    --ink: #142235;
+    --muted: #556274;
+    --line: #dde3ec;
+    --navy: #14304f;
+    --orange: #ff7a1a;
+    --win: #1b7f53;
+    --kill: #c9382b;
+    --font-display: "Archivo", "Impact", sans-serif;
+    --font-body: "Dyslexie", "Lexend", system-ui, -apple-system, sans-serif;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c1420;
+    --surface: #132033;
+    --surface-2: #192940;
+    --ink: #eef2f8;
+    --muted: #9aa8bc;
+    --line: #253852;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+  .font-display { font-family: var(--font-display); }
+  .tabular { font-variant-numeric: tabular-nums lining-nums; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .card-soft {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .inp {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .inp:focus {
+    border-color: var(--orange);
+    box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.18);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 9px 15px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { border-color: var(--muted); background: var(--surface-2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-pri {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #ffffff;
+  }
+  .btn-pri:hover { background: #e5680d; border-color: #e5680d; }
+  .btn-navy {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #ffffff;
+  }
+  .btn-navy:hover { background: #1c426b; border-color: #1c426b; }
+  .btn-sm { padding: 5px 10px; font-size: 12.5px; border-radius: 8px; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .kbd {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .script-quote {
+    background: rgba(255, 122, 26, 0.1);
+    border-left: 4px solid var(--orange);
+    padding: 10px 14px;
+    border-radius: 0 10px 10px 0;
+    font-weight: 500;
+  }
+  .progress-track {
+    height: 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--orange);
+    transition: width 0.35s ease;
+  }
+  .progress-fill.win { background: var(--win); }
+  /* Toast container */
+  #toastWrap {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: min(400px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+  .toast-item {
+    pointer-events: auto;
+    background: #14304f;
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    animation: slideUp 0.22s ease-out;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  /* Range slider */
+  input[type="range"].os-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--line);
+    outline: none;
+  }
+  input[type="range"].os-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: 2px solid #fff;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- TOP NAVIGATION BAR -->
+<header class="bg-navy text-white sticky top-0 z-40 shadow-md">
+  <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <!-- Logo -->
+    <div class="flex items-center gap-3">
+      <svg class="w-10 h-8 flex-shrink-0" viewBox="0 0 120 96" aria-hidden="true">
+        <path d="M4 92 L40 44 L58 66 L84 30 L116 92 Z" fill="#ffffff"/>
+        <path d="M14 82 L40 52 L58 74 L92 30" stroke="#14304f" stroke-width="15" fill="none" stroke-linecap="square"/>
+        <path d="M14 82 L40 52 L58 74 L92 30" stroke="#ff7a1a" stroke-width="8" fill="none" stroke-linecap="square"/>
+        <path d="M84 23 L102 17 L100 36 Z" fill="#ff7a1a"/>
+      </svg>
+      <div>
+        <div class="font-display font-black text-xl leading-none tracking-tight">Wasatch <span class="text-orange">OS</span></div>
+        <div class="text-[11px] text-slate-300 mt-0.5" id="navElevation">4,226 ft · Salt Lake Valley</div>
+      </div>
+    </div>
+
+    <!-- 3 Mode Tabs -->
+    <nav class="flex items-center gap-1 bg-white/10 p-1 rounded-xl" aria-label="Primary modes">
+      <button type="button" data-mode="dial" class="mode-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5">
+        <span>1</span><span>Dial Mode</span>
+      </button>
+      <button type="button" data-mode="sprint" class="mode-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5">
+        <span>2</span><span>Ad Sprint</span>
+      </button>
+      <button type="button" data-mode="scoreboard" class="mode-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5">
+        <span>3</span><span>Scoreboard</span>
+      </button>
+    </nav>
+
+    <!-- Utility Controls -->
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <button id="btnClearDemo" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-orange/20 border border-orange/50 text-orange hover:bg-orange hover:text-white transition">
+        Clear Demo
+      </button>
+      <button id="btnSound" type="button" title="Toggle sound effects" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 transition">
+        Sound: On
+      </button>
+      <button id="btnTheme" type="button" title="Toggle light/dark mode" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 transition">
+        Dark
+      </button>
+      <button id="btnExportJson" type="button" title="Export JSON backup" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 transition">
+        Export
+      </button>
+      <button id="btnImportJson" type="button" title="Import JSON backup" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 transition">
+        Import
+      </button>
+      <input id="inImportJson" type="file" accept=".json,application/json" class="hidden">
+    </div>
+  </div>
+</header>
+
+<!-- MAIN VIEWPORT -->
+<main id="appMain" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6"></main>
+
+<!-- TOASTS & HIDDEN INPUTS -->
+<div id="toastWrap" aria-live="polite"></div>
+<input id="inStudioPhoto" type="file" accept="image/*" class="hidden">
+
+<script>
+(function() {
+  "use strict";
+
+  const STORAGE_KEY = "wasatch_os_v1";
+  const PEAKS = [
+    ["Salt Lake Valley", 4226],
+    ["Ensign Peak", 5417],
+    ["Grandeur Peak", 8299],
+    ["Mount Olympus", 9026],
+    ["Lone Peak", 11253],
+    ["Pfeifferhorn", 11326],
+    ["Mount Timpanogos", 11752],
+    ["Mount Nebo", 11928]
+  ];
+  const CAMPS = [
+    { at: 0, label: "$0", name: "Trailhead" },
+    { at: 650, label: "$650", name: "First Client" },
+    { at: 2000, label: "$2k", name: "3 Case Studies" },
+    { at: 8750, label: "$8.75k", name: "5 Clients @ $1,750" },
+    { at: 20000, label: "$20k", name: "Quit Day Job" },
+    { at: 40000, label: "$40k", name: "Summit" }
+  ];
+  const ONBOARDING_STEPS = [
+    { k: "inv", t: "Setup invoice paid ($497)" },
+    { k: "meta", t: "Meta Partner access granted" },
+    { k: "card", t: "$20/day card on file in Meta" },
+    { k: "form", t: "Instant form + privacy policy link" },
+    { k: "alert", t: "Lead text alerts tested" },
+    { k: "script", t: "5-min callback script sent" }
+  ];
+  const HOOK_FORMULAS = [
+    { type: "Callout", gen: (c, t, o) => `${c} homeowners: need ${t.toLowerCase()} service this week?` },
+    { type: "Price Contrast", gen: (c, t, o) => `A big repair costs $400+. Our ${o} prevents it.` },
+    { type: "Pain Question", gen: (c, t, o) => `Is your ${t.toLowerCase()} giving you headaches again?` },
+    { type: "Seasonal Urgency", gen: (c, t, o) => `Utah weather breaks worn parts fast. Book ${o}.` },
+    { type: "Fear of Bad Day", gen: (c, t, o) => `Don't wait for a breakdown at 7am on a workday.` },
+    { type: "Myth Bust", gen: (c, t, o) => `You probably don't need a full replacement. Try ${o}.` },
+    { type: "Insider Tip", gen: (c, t, o) => `${t} pros check this one thing first in ${c}.` },
+    { type: "Local Proof", gen: (c, t, o) => `Why ${c} neighbors trust us for fast ${t.toLowerCase()}.` },
+    { type: "Simple Offer", gen: (c, t, o) => `${o}. Local ${c} crew. Done right.` },
+    { type: "Direct Question", gen: (c, t, o) => `When was your ${t.toLowerCase()} last checked? Be honest.` }
+  ];
+
+  // ---------- DEFAULT STATE WITH DEMO SEED ----------
+  function defaultState() {
+    const today = isoDate(new Date());
+    const demoClientId = "cli_demo_peak";
+    return {
+      settings: {
+        theme: "light",
+        sound: true,
+        weeklyTarget: 100,
+        targetCpl: 20,
+        currentFee: 650,
+        nextAction: "Call 20 garage door companies before 8:30 AM",
+        nextActionDone: "",
+        elevationFeet: 120
+      },
+      clients: [
+        {
+          id: demoClientId,
+          name: "Peak Garage Doors",
+          code: "PEAK",
+          trade: "Garage Door",
+          area: "Saratoga Springs & Utah County",
+          fee: 650,
+          offer: "$89 Tune-Up",
+          c1: "#14304f",
+          c2: "#ff7a1a",
+          cta: "Get Quote",
+          phone: "(385) 555-0192",
+          checks: { inv: true, meta: true, card: true, form: true, alert: false, script: false },
+          isDemo: true
+        }
+      ],
+      sessions: [
+        {
+          id: "ses_demo_1",
+          date: today,
+          trade: "Garage Door",
+          dials: 22,
+          convos: 4,
+          meetings: 1,
+          clients: 0,
+          note: "Demo session: Owners answered best before 8:15 AM. Booked 1 intro call.",
+          minutes: 38,
+          createdAt: Date.now() - 3600000,
+          isDemo: true
+        }
+      ],
+      ads: [
+        {
+          id: "PEAK-WINTER-H1",
+          clientId: demoClientId,
+          status: "Live",
+          hook: "A new spring costs $300+. A tune-up costs $89.",
+          hookType: "Price Contrast",
+          angle: "Beat Winter",
+          offer: "$89 Tune-Up",
+          badge: "$89 Tune-Up",
+          primary: "Saratoga Springs homeowners: don't wait for your garage door to get stuck with your car inside. Book our $89 Tune-Up this week and we'll inspect springs, rollers, and opener before a small squeak turns into a big bill. Tap Get Quote for fast local service.",
+          headline: "$89 Garage Door Tune-Up — Book Today",
+          tpl: "billboard",
+          focus: 50,
+          photoDataUrl: "",
+          spend: 185,
+          impr: 6420,
+          clicks: 118,
+          leads: 11,
+          verdict: "Winner",
+          createdAt: Date.now() - 86400000 * 4,
+          isDemo: true
+        }
+      ],
+      sprint: {
+        clientId: demoClientId,
+        offer: "$89 Tune-Up",
+        angle: "Beat Winter",
+        tag: "WINTER",
+        stage: 0,
+        done: [0, 0, 0, 0],
+        startedAt: 0,
+        hooks: [],
+        picked: [],
+        draftIds: []
+      }
+    };
+  }
+
+  let S = loadState();
+  let UI = {
+    mode: "dial",
+    scriptTab: "cold",
+    liveCall: { running: false, paused: false, startMs: 0, elapsedMs: 0, dials: 0, convos: 0, meetings: 0, trade: "Garage Door", note: "" },
+    studio: { adId: "", fmt: "square", safeGuide: true },
+    armedId: "",
+    showAddClient: false
+  };
+  let callTimer = null;
+  let sprintTimer = null;
+  let audioCtx = null;
+  const imgCache = {};
+
+  // ---------- HELPERS ----------
+  function isoDate(d) {
+    const z = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return z.toISOString().slice(0, 10);
+  }
+  function parseDay(s) {
+    const [y, m, d] = s.split("-").map(Number);
+    return new Date(y, m - 1, d);
+  }
+  function weekStart(d) {
+    const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+    return x;
+  }
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const num = v => { const x = parseFloat(String(v).replace(/[$,]/g, "")); return isFinite(x) ? x : 0; };
+  const money = v => "$" + Math.round(num(v)).toLocaleString("en-US");
+  const money2 = v => "$" + num(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const words = s => (String(s || "").trim().match(/\S+/g) || []).length;
+  const cleanCode = s => String(s || "AD").toUpperCase().replace(/[^A-Z0-9]+/g, "").slice(0, 8) || "AD";
+  const clientById = id => S.clients.find(c => c.id === id);
+  const adById = id => S.ads.find(a => a.id === id);
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      const def = defaultState();
+      return {
+        settings: { ...def.settings, ...(parsed.settings || {}) },
+        clients: Array.isArray(parsed.clients) ? parsed.clients : def.clients,
+        sessions: Array.isArray(parsed.sessions) ? parsed.sessions : def.sessions,
+        ads: Array.isArray(parsed.ads) ? parsed.ads : def.ads,
+        sprint: { ...def.sprint, ...(parsed.sprint || {}) }
+      };
+    } catch (e) {
+      return defaultState();
+    }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch (e) {}
+  }
+
+  // ---------- SOUND & TOASTS ----------
+  function chime(kind) {
+    if (!S.settings.sound) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      audioCtx = audioCtx || new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const notes = {
+        tick: [540],
+        step: [523, 659],
+        win: [523, 659, 784, 1047],
+        booked: [587, 880, 1175]
+      }[kind] || [520];
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const t = audioCtx.currentTime + i * 0.08;
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.055, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.28);
+      });
+    } catch (e) {}
+  }
+
+  function toast(msg, actionObj) {
+    const wrap = document.getElementById("toastWrap");
+    const el = document.createElement("div");
+    el.className = "toast-item";
+    const span = document.createElement("span");
+    span.textContent = msg;
+    el.appendChild(span);
+    if (actionObj) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "px-2.5 py-1 rounded-lg bg-orange text-white text-xs font-bold flex-shrink-0 hover:bg-orange-hover";
+      btn.textContent = actionObj.label;
+      btn.addEventListener("click", () => { actionObj.onClick(); el.remove(); });
+      el.appendChild(btn);
+    }
+    wrap.appendChild(el);
+    setTimeout(() => el.remove(), actionObj ? 9000 : 3200);
+  }
+
+  function copyToClipboard(text, label) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      toast(label || "Copied to clipboard.");
+    } catch (e) {
+      toast("Couldn't copy automatically.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function elevationInfo() {
+    const elev = PEAKS[0][1] + (S.settings.elevationFeet || 0);
+    let idx = 0;
+    while (idx < PEAKS.length - 1 && elev >= PEAKS[idx + 1][1]) idx++;
+    return { elev, current: PEAKS[idx], next: PEAKS[idx + 1] || null };
+  }
+
+  function awardFeet(ft, reason) {
+    const before = elevationInfo().current[0];
+    S.settings.elevationFeet = (S.settings.elevationFeet || 0) + ft;
+    saveState();
+    const after = elevationInfo();
+    updateTopBar();
+    if (after.current[0] !== before) {
+      chime("win");
+      toast(`Summit reached: ${after.current[0]} (${after.current[1].toLocaleString()} ft)!`);
+    } else if (reason) {
+      toast(`+${ft} ft · ${reason}`);
+    }
+  }
+
+  function confettiBurst(x, y) {
+    const c = document.createElement("canvas");
+    c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70";
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    document.body.appendChild(c);
+    const ctx = c.getContext("2d");
+    const cols = ["#ff7a1a", "#14304f", "#1b7f53", "#f59e0b", "#ffffff"];
+    const pts = Array.from({ length: 28 }, () => ({
+      x, y,
+      vx: (Math.random() - 0.5) * 10,
+      vy: -Math.random() * 8 - 3,
+      r: 3 + Math.random() * 4,
+      c: cols[Math.floor(Math.random() * cols.length)]
+    }));
+    const t0 = performance.now();
+    (function frame(t) {
+      const k = (t - t0) / 900;
+      ctx.clearRect(0, 0, c.width, c.height);
+      pts.forEach(p => {
+        p.vy += 0.25;
+        p.x += p.vx;
+        p.y += p.vy;
+        ctx.globalAlpha = Math.max(0, 1 - k);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(p.x, p.y, p.r, p.r * 0.65);
+      });
+      if (k < 1) requestAnimationFrame(frame);
+      else c.remove();
+    })(t0);
+  }
+
+  // ---------- TOP BAR ----------
+  function updateTopBar() {
+    document.documentElement.setAttribute("data-theme", S.settings.theme === "dark" ? "dark" : "light");
+    const info = elevationInfo();
+    document.getElementById("navElevation").textContent =
+      `${info.elev.toLocaleString()} ft · ${info.current[0]}` + (info.next ? ` (${(info.next[1] - info.elev).toLocaleString()} ft to ${info.next[0]})` : " · Top of Wasatch");
+    document.getElementById("btnSound").textContent = S.settings.sound ? "Sound: On" : "Sound: Off";
+    document.getElementById("btnTheme").textContent = S.settings.theme === "dark" ? "Light" : "Dark";
+
+    const hasDemo = S.clients.some(c => c.isDemo) || S.sessions.some(s => s.isDemo) || S.ads.some(a => a.isDemo);
+    document.getElementById("btnClearDemo").classList.toggle("hidden", !hasDemo);
+
+    document.querySelectorAll(".mode-tab").forEach(btn => {
+      const on = btn.dataset.mode === UI.mode;
+      btn.className = "mode-tab px-3.5 py-1.5 rounded-lg text-sm font-bold transition flex items-center gap-1.5 " +
+        (on ? "bg-orange text-white shadow-sm" : "text-slate-200 hover:bg-white/10");
+    });
+  }
+
+  // ---------- METRICS HELPERS ----------
+  function calcStreak() {
+    const days = new Set(S.sessions.filter(s => s.date && num(s.dials) > 0).map(s => s.date));
+    const d = new Date();
+    if (!days.has(isoDate(d))) d.setDate(d.getDate() - 1);
+    let count = 0;
+    while (days.has(isoDate(d))) { count++; d.setDate(d.getDate() - 1); }
+    return count;
+  }
+
+  function adStats(a) {
+    const sp = num(a.spend), im = num(a.impr), cl = num(a.clicks), le = num(a.leads);
+    return { sp, im, cl, le, ctr: im > 0 ? cl / im : null, cpl: le > 0 ? sp / le : null };
+  }
+
+  function suggestVerdict(a) {
+    const target = num(S.settings.targetCpl) || 20;
+    const st = adStats(a);
+    if (!st.sp && !st.im && !st.cl && !st.le) return { v: "Too Early", why: "No data yet" };
+    if (st.le >= 3 && st.cpl <= target) return { v: "Winner", why: `${money2(st.cpl)} CPL on ${st.le} leads` };
+    if (st.im >= 1000 && st.ctr < 0.01) return { v: "Kill", why: `CTR ${(st.ctr * 100).toFixed(2)}% after ${st.im.toLocaleString()} impr` };
+    if (st.sp >= target * 2 && st.le === 0) return { v: "Kill", why: `${money(st.sp)} spent, 0 leads` };
+    if (st.im < 1000 || st.sp < target) return { v: "Too Early", why: `Under 1,000 impr or ${money(target)}` };
+    return { v: "Keep Testing", why: "Past minimums, watching CPL" };
+  }
+
+  function nextAdId(client, tag) {
+    const pre = `${cleanCode(client?.code || client?.name)}-${cleanCode(tag || "AD")}-H`;
+    let n = 1;
+    while (S.ads.some(a => a.id === pre + n)) n++;
+    return pre + n;
+  }
+
+  // ---------- CANVAS AD RENDERER (STUDIO + THUMBNAILS) ----------
+  function getLoadedImg(dataUrl) {
+    if (!dataUrl) return null;
+    if (!imgCache[dataUrl]) {
+      const img = new Image();
+      imgCache[dataUrl] = { img, ok: false };
+      img.onload = () => {
+        imgCache[dataUrl].ok = true;
+        if (UI.mode === "sprint") { paintStudioCanvas(); paintAllThumbs(); }
+        if (UI.mode === "scoreboard") paintAllThumbs();
+      };
+      img.src = dataUrl;
+    }
+    return imgCache[dataUrl].ok ? imgCache[dataUrl].img : null;
+  }
+
+  function wrapLines(ctx, text, maxW) {
+    const out = [];
+    String(text || "").split(/\n/).forEach(par => {
+      let line = "";
+      par.split(/\s+/).filter(Boolean).forEach(w => {
+        const test = line ? line + " " + w : w;
+        if (ctx.measureText(test).width <= maxW || !line) line = test;
+        else { out.push(line); line = w; }
+      });
+      if (line) out.push(line);
+    });
+    return out;
+  }
+
+  function fitText(ctx, text, font, weight, maxW, maxH, maxS, minS, lh) {
+    let size = maxS, lines = [];
+    for (; size >= minS; size -= 4) {
+      ctx.font = `${weight} ${size}px ${font}`;
+      lines = wrapLines(ctx, text, maxW);
+      if (lines.length * size * lh <= maxH && lines.every(l => ctx.measureText(l).width <= maxW)) break;
+    }
+    return { size, lines, lh, h: lines.length * size * lh, font: `${weight} ${size}px ${font}` };
+  }
+
+  function drawLines(ctx, f, x, y, color, align = "left") {
+    ctx.font = f.font;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = "top";
+    f.lines.forEach((l, i) => ctx.fillText(l, x, y + i * f.size * f.lh));
+  }
+
+  function drawCover(ctx, img, x, y, w, h, focus) {
+    const r = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const sw = w / r, sh = h / r;
+    ctx.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) * ((focus ?? 50) / 100), sw, sh, x, y, w, h);
+  }
+
+  function drawAdCanvas(ctx, W, H, ad, showGuide) {
+    const c = clientById(ad.clientId) || {};
+    const c1 = c.c1 || "#14304f";
+    const c2 = c.c2 || "#ff7a1a";
+    const u = W / 1080;
+    const tall = H > W * 1.2;
+    const topSafe = tall ? H * 0.14 : 0;
+    const botSafe = tall ? H * 0.2 : 0;
+    const X = 80 * u, CW = W - 2 * X;
+    const hook = (ad.hook || "YOUR HOOK GOES HERE").toUpperCase();
+    const badge = ad.badge || ad.offer || "";
+    const biz = c.name || "Wasatch Ad Co";
+    const rightFoot = [c.cta || "Get Quote", c.phone || ""].filter(Boolean).join(" · ");
+    const img = getLoadedImg(ad.photoDataUrl);
+    const tpl = ad.tpl || "billboard";
+
+    ctx.clearRect(0, 0, W, H);
+
+    if (tpl === "photo") {
+      if (img) drawCover(ctx, img, 0, 0, W, H, ad.focus);
+      else {
+        ctx.fillStyle = c1; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(255,255,255,0.08)";
+        ctx.fillRect(X, topSafe + 120 * u, CW, 340 * u);
+      }
+      const g = ctx.createLinearGradient(0, H * 0.2, 0, H);
+      g.addColorStop(0, "rgba(14,35,58,0.15)");
+      g.addColorStop(0.7, "rgba(14,35,58,0.85)");
+      g.addColorStop(1, "rgba(14,35,58,0.96)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      const fy = H - botSafe - 62 * u;
+      ctx.fillStyle = "rgba(255,255,255,0.3)"; ctx.fillRect(X, fy - 44 * u, CW, 2 * u);
+      ctx.font = `700 ${30 * u}px Lexend, sans-serif`;
+      ctx.fillStyle = "#ffffff"; ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left"; ctx.fillText(biz, X, fy);
+      ctx.textAlign = "right"; ctx.fillText(rightFoot, W - X, fy);
+
+      const f = fitText(ctx, hook, "Archivo, Impact, sans-serif", 900, CW, H * 0.34, 132 * u, 48 * u, 1.02);
+      drawLines(ctx, f, X, fy - 76 * u - f.h, "#ffffff");
+
+      if (badge) {
+        const r = 115 * u, cx = W - X - r, cy = topSafe + X + r;
+        ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        const bf = fitText(ctx, badge.toUpperCase(), "Archivo, Impact, sans-serif", 900, r * 1.55, r * 1.3, 56 * u, 24 * u, 1.05);
+        drawLines(ctx, bf, cx, cy - bf.h / 2, "#ffffff", "center");
+      }
+    } else if (tpl === "split") {
+      const splitY = Math.round(H * (tall ? 0.46 : 0.5));
+      if (img) drawCover(ctx, img, 0, 0, W, splitY, ad.focus);
+      else { ctx.fillStyle = c1; ctx.fillRect(0, 0, W, splitY); }
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, splitY, W, H - splitY);
+      ctx.fillStyle = c2; ctx.fillRect(0, splitY, W, 16 * u);
+
+      const fy = H - botSafe - 58 * u;
+      ctx.font = `700 ${28 * u}px Lexend, sans-serif`;
+      ctx.fillStyle = "#334155"; ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left"; ctx.fillText(biz, X, fy);
+      ctx.textAlign = "right"; ctx.fillText(rightFoot, W - X, fy);
+
+      const y0 = splitY + 56 * u;
+      const avail = fy - 58 * u - y0 - (badge ? 105 * u : 0);
+      const f = fitText(ctx, hook, "Archivo, Impact, sans-serif", 900, CW, Math.max(80 * u, avail), 112 * u, 42 * u, 1.02);
+      drawLines(ctx, f, X, y0, c1);
+
+      if (badge) {
+        ctx.font = `800 ${36 * u}px Lexend, sans-serif`;
+        const bw = ctx.measureText(badge).width + 54 * u, bh = 72 * u, by = y0 + f.h + 24 * u;
+        ctx.fillStyle = c2; ctx.beginPath(); ctx.roundRect(X, by, bw, bh, 36 * u); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(badge, X + 27 * u, by + bh / 2);
+      }
+    } else if (tpl === "price") {
+      ctx.fillStyle = "#0e233a"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = c2; ctx.fillRect(0, 0, W, 20 * u);
+      const m = badge.match(/\$\s?\d[\d,.]*\+?/);
+      const bigPrice = m ? m[0] : (badge || "OFFER");
+      const subOffer = m ? badge.replace(m[0], "").trim().toUpperCase() : "";
+
+      const y0 = topSafe + 86 * u;
+      const hf = fitText(ctx, ad.hook || "Your hook goes here", "Lexend, sans-serif", 700, CW, 240 * u, 64 * u, 32 * u, 1.2);
+      drawLines(ctx, hf, X, y0, "#ffffff");
+
+      const fy = H - botSafe - 62 * u;
+      const midTop = y0 + hf.h + 20 * u, midH = fy - 80 * u - midTop;
+      const pf = fitText(ctx, bigPrice.toUpperCase(), "Archivo, Impact, sans-serif", 900, CW, midH * 0.65, 360 * u, 88 * u, 0.95);
+      drawLines(ctx, pf, X, midTop + (midH - pf.h) * 0.35, c2);
+      if (subOffer) {
+        const sf = fitText(ctx, subOffer, "Archivo, Impact, sans-serif", 800, CW, 100 * u, 72 * u, 34 * u, 1);
+        drawLines(ctx, sf, X, midTop + (midH - pf.h) * 0.35 + pf.h + 12 * u, "#ffffff");
+      }
+
+      ctx.font = `700 ${30 * u}px Lexend, sans-serif`;
+      ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left"; ctx.fillText(biz, X, fy);
+      ctx.textAlign = "right"; ctx.fillText(rightFoot, W - X, fy);
+    } else {
+      // Billboard (Default)
+      ctx.fillStyle = c1; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = c2; ctx.fillRect(0, 0, 28 * u, H);
+
+      const fy = H - botSafe - 62 * u;
+      ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.fillRect(X, fy - 46 * u, CW, 2 * u);
+      ctx.font = `700 ${30 * u}px Lexend, sans-serif`;
+      ctx.fillStyle = "#ffffff"; ctx.textBaseline = "alphabetic";
+      ctx.textAlign = "left"; ctx.fillText(biz, X, fy);
+      ctx.textAlign = "right"; ctx.fillText(rightFoot, W - X, fy);
+
+      const y0 = topSafe + 86 * u;
+      const regionH = fy - 86 * u - y0;
+      const badgeH = badge ? 105 * u : 0;
+      const f = fitText(ctx, hook, "Archivo, Impact, sans-serif", 900, CW, regionH - badgeH, 165 * u, 52 * u, 1.0);
+      const sy = y0 + (regionH - badgeH - f.h) / 2;
+      drawLines(ctx, f, X, sy, "#ffffff");
+
+      if (badge) {
+        ctx.font = `800 ${40 * u}px Lexend, sans-serif`;
+        const bw = ctx.measureText(badge).width + 58 * u, bh = 78 * u, by = sy + f.h + 30 * u;
+        ctx.fillStyle = c2; ctx.beginPath(); ctx.roundRect(X, by, bw, bh, 39 * u); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(badge, X + 29 * u, by + bh / 2);
+      }
+    }
+
+    if (showGuide && tall) {
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.fillRect(0, 0, W, topSafe);
+      ctx.fillRect(0, H - botSafe, W, botSafe);
+      ctx.strokeStyle = "rgba(255,255,255,0.55)";
+      ctx.setLineDash([12 * u, 10 * u]);
+      ctx.lineWidth = 2 * u;
+      ctx.strokeRect(2, topSafe, W - 4, H - topSafe - botSafe);
+      ctx.setLineDash([]);
+    }
+  }
+
+  function paintStudioCanvas() {
+    const cv = document.getElementById("studioCanvas");
+    const ad = adById(UI.studio.adId);
+    if (!cv || !ad) return;
+    const H = UI.studio.fmt === "vertical" ? 1920 : 1080;
+    if (cv.height !== H) cv.height = H;
+    drawAdCanvas(cv.getContext("2d"), 1080, H, ad, UI.studio.safeGuide);
+  }
+
+  function paintAllThumbs() {
+    document.querySelectorAll("canvas[data-thumb-id]").forEach(cv => {
+      const ad = adById(cv.dataset.thumbId);
+      if (!ad) return;
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(cv.width / 1080, 0, 0, cv.height / 1080, 0, 0);
+      drawAdCanvas(ctx, 1080, 1080, ad, false);
+    });
+  }
+
+  // ---------- RENDER: MODE 1 (DIAL MODE) ----------
+  function renderDialMode() {
+    const today = isoDate(new Date());
+    const wkStart = weekStart(new Date()).getTime();
+    let wkDials = 0, totD = 0, totC = 0, totM = 0, totK = 0;
+    S.sessions.forEach(s => {
+      totD += num(s.dials); totC += num(s.convos); totM += num(s.meetings); totK += num(s.clients);
+      if (s.date && weekStart(parseDay(s.date)).getTime() === wkStart) wkDials += num(s.dials);
+    });
+    const target = num(S.settings.weeklyTarget) || 100;
+    const wkPct = Math.min(100, Math.round((wkDials / target) * 100));
+    const streak = calcStreak();
+    const clientsN = S.clients.length;
+    const cGoal = clientsN < 1 ? 1 : clientsN < 3 ? 3 : clientsN < 5 ? 5 : 23;
+    const naDone = S.settings.nextActionDone === today;
+    const lc = UI.liveCall;
+
+    const fmtElapsed = () => {
+      const ms = lc.elapsedMs + (lc.running && !lc.paused ? Date.now() - lc.startMs : 0);
+      const sec = Math.floor(ms / 1000);
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+    };
+
+    const funnelStages = [
+      { label: "Dial → Owner", from: totD, to: totC, bench: 0.10, min: 50, fix: "Call earlier (7:30–8:30 AM) or clean list." },
+      { label: "Owner → Booked", from: totC, to: totM, bench: 0.10, min: 10, fix: "Shorten opener & use the takeaway line." },
+      { label: "Booked → Client", from: totM, to: Math.max(totK, clientsN), bench: 0.20, min: 3, fix: "Walk the ROI calculator & guarantee." }
+    ];
+
+    return `
+      <div class="space-y-6">
+        <!-- ABOVE-THE-FOLD ACTION STRIP -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Card 1: Today's One Next Action -->
+          <div class="card p-4 flex flex-col justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Today's One Next Action</span>
+            <div class="flex items-center gap-2.5">
+              <button id="btnNaCheck" type="button" aria-label="Mark done"
+                class="w-8 h-8 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition ${naDone ? "bg-win border-win text-white" : "border-[var(--line)] hover:border-orange"}">
+                ${naDone ? "✓" : ""}
+              </button>
+              <input id="inNextAction" type="text" value="${esc(S.settings.nextAction)}" placeholder="What's the one thing today?"
+                class="inp font-semibold ${naDone ? "line-through opacity-60" : ""}">
+            </div>
+          </div>
+
+          <!-- Card 2: Weekly Dials Progress -->
+          <div class="card p-4 flex flex-col justify-between gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">Weekly Dials</span>
+              <div class="flex items-center gap-1 text-xs text-[var(--muted)]">
+                <span>Goal:</span>
+                <input id="inWkTarget" type="number" min="10" step="10" value="${target}" class="w-16 px-1.5 py-0.5 rounded border border-[var(--line)] bg-transparent text-right font-bold tabular">
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="font-display font-black text-3xl tabular">${wkDials} <span class="text-base font-semibold text-[var(--muted)]">/ ${target}</span></span>
+              <span class="text-xs font-bold ${wkDials >= target ? "text-win" : "text-orange"}">${wkDials >= target ? "Target Hit!" : (target - wkDials) + " to go"}</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill ${wkDials >= target ? "win" : ""}" style="width:${wkPct}%"></div></div>
+          </div>
+
+          <!-- Card 3: North Star & Streak -->
+          <div class="card p-4 bg-navy text-white border-navy flex items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">North Star · Clients</span>
+              <div class="font-display font-black text-4xl tabular leading-none mt-1">${clientsN} <span class="text-lg text-slate-300">/ ${cGoal}</span></div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-bold uppercase tracking-wider text-orange">Calling Streak</span>
+              <div class="font-display font-black text-3xl tabular leading-none mt-1">${streak} <span class="text-sm font-semibold text-slate-300">day${streak === 1 ? "" : "s"}</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SPLIT WORKSPACE: LIVE CALL SESSION + SCRIPTS -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Live Call Session -->
+          <div class="lg:col-span-6 card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full ${lc.running && !lc.paused ? "bg-orange animate-pulse" : "bg-slate-400"}"></span>
+                <h2 class="font-display font-black text-xl">Live Call Session</h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="callClock" class="font-display font-black text-2xl tabular">${fmtElapsed()}</span>
+                <select id="inCallTrade" class="inp py-1.5 text-xs w-auto">
+                  ${["Garage Door", "HVAC", "Plumbing", "Roofing", "Other"].map(t => `<option ${lc.trade === t ? "selected" : ""}>${t}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <!-- 3 Tactile Counters -->
+            <div class="grid grid-cols-3 gap-3">
+              ${[
+                ["dials", "Dials", "D", "btn-navy"],
+                ["convos", "Owner", "O", "btn-navy"],
+                ["meetings", "Booked", "B", "btn-pri"]
+              ].map(([k, lbl, key, cls]) => `
+                <div class="card-soft p-3 text-center flex flex-col items-center gap-2 relative">
+                  <button type="button" data-bump="${k}" data-delta="-1" class="absolute top-1.5 left-1.5 w-6 h-6 rounded-md border border-[var(--line)] text-xs font-bold hover:bg-[var(--surface)]">−</button>
+                  <span class="kbd absolute top-1.5 right-1.5">${key}</span>
+                  <span class="text-xs font-bold text-[var(--muted)] mt-4">${lbl}</span>
+                  <span class="font-display font-black text-4xl tabular">${lc[k]}</span>
+                  <button type="button" data-bump="${k}" data-delta="1" class="btn ${cls} w-full py-2.5 text-base font-extrabold">+1</button>
+                </div>
+              `).join("")}
+            </div>
+            <p class="text-xs text-[var(--muted)]">Shortcuts: <span class="kbd">D</span> Dial · <span class="kbd">O</span> Owner (auto +1 Dial) · <span class="kbd">B</span> Booked (auto +1 Owner &amp; Dial) · Hold <span class="kbd">Shift</span> to undo.</p>
+
+            <!-- Session Notes -->
+            <div>
+              <label for="inCallNote" class="block text-xs font-bold text-[var(--muted)] mb-1">Session Notes (objections, callbacks)</label>
+              <textarea id="inCallNote" rows="2" class="inp" placeholder="e.g. Dave at Peak: call back Thu 4pm. 'Already have a guy' x2">${esc(lc.note)}</textarea>
+            </div>
+
+            <!-- Session Controls -->
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${!lc.running
+                ? `<button id="btnCallStart" type="button" class="btn btn-pri flex-1">Start Session</button>`
+                : `<button id="btnCallPause" type="button" class="btn flex-1">${lc.paused ? "Resume Timer" : "Pause Timer"}</button>
+                   <button id="btnCallSave" type="button" class="btn btn-pri flex-1">Stop &amp; Save</button>`
+              }
+              ${lc.running || lc.dials > 0 ? `<button id="btnCallReset" type="button" class="btn btn-sm text-kill">Reset</button>` : ""}
+            </div>
+          </div>
+
+          <!-- Right: Quick Script & Playbook Tabs -->
+          <div class="lg:col-span-6 card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--line)]">
+              <h2 class="font-display font-black text-xl">Quick Scripts</h2>
+              <div class="flex gap-1 bg-[var(--surface-2)] p-1 rounded-xl">
+                ${[
+                  ["cold", "Cold Call"],
+                  ["intro", "15-Min Intro"],
+                  ["lead", "5-Min Callback"]
+                ].map(([k, l]) => `
+                  <button type="button" data-script="${k}" class="px-3 py-1 rounded-lg text-xs font-bold transition ${UI.scriptTab === k ? "bg-navy text-white" : "text-[var(--muted)] hover:text-[var(--ink)]"}">${l}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="text-sm space-y-3.5 max-h-[430px] overflow-y-auto pr-1">
+              ${renderScriptContent(UI.scriptTab)}
+            </div>
+          </div>
+        </section>
+
+        <!-- BELOW THE FOLD: FUNNEL LEAKS + SESSION LOG -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 card p-5 space-y-3">
+            <h3 class="font-display font-black text-lg">Funnel Leak Checker</h3>
+            <div class="space-y-2.5">
+              ${funnelStages.map(st => {
+                const rate = st.from > 0 ? st.to / st.from : 0;
+                const early = st.from < st.min;
+                const ok = !early && rate >= st.bench;
+                const chip = early ? "bg-slate-200 text-slate-700" : ok ? "bg-green-100 text-win" : "bg-red-100 text-kill";
+                return `
+                  <div class="card-soft p-3 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="font-bold text-sm">${st.label}</div>
+                      <div class="text-xs text-[var(--muted)]">${st.to} of ${st.from} · target ≥ ${Math.round(st.bench * 100)}%</div>
+                      ${!early && !ok ? `<div class="text-xs text-kill font-semibold mt-0.5">${st.fix}</div>` : ""}
+                    </div>
+                    <div class="text-right">
+                      <div class="font-display font-black text-xl tabular">${st.from ? (rate * 100).toFixed(1) + "%" : "—"}</div>
+                      <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${chip}">${early ? "Too early" : ok ? "On track" : "Fix first"}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display font-black text-lg">Recent Call Sessions</h3>
+              <span class="text-xs text-[var(--muted)] tabular">${totD} dials · ${totC} owners · ${totM} booked</span>
+            </div>
+            ${S.sessions.length ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="text-left text-xs text-[var(--muted)] border-b border-[var(--line)]">
+                      <th class="py-2 pr-3">Date</th>
+                      <th class="py-2 pr-3">Trade</th>
+                      <th class="py-2 pr-3 text-right">Dials</th>
+                      <th class="py-2 pr-3 text-right">Owners</th>
+                      <th class="py-2 pr-3 text-right">Booked</th>
+                      <th class="py-2 pr-3">Note</th>
+                      <th class="py-2"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${[...S.sessions].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 12).map(s => `
+                      <tr class="border-b border-[var(--line)] last:border-0">
+                        <td class="py-2 pr-3 whitespace-nowrap">${esc(s.date)}</td>
+                        <td class="py-2 pr-3 whitespace-nowrap">${esc(s.trade || "—")}</td>
+                        <td class="py-2 pr-3 text-right tabular font-bold">${num(s.dials)}</td>
+                        <td class="py-2 pr-3 text-right tabular">${num(s.convos)}</td>
+                        <td class="py-2 pr-3 text-right tabular font-bold text-orange">${num(s.meetings)}</td>
+                        <td class="py-2 pr-3 text-xs text-[var(--muted)] max-w-[200px] truncate" title="${esc(s.note)}">${esc(s.note || "")}</td>
+                        <td class="py-2 text-right">
+                          <button type="button" data-del-ses="${esc(s.id)}" class="btn btn-sm ${UI.armedId === "ses:" + s.id ? "border-kill text-kill" : ""}">
+                            ${UI.armedId === "ses:" + s.id ? "Confirm" : "Del"}
+                          </button>
+                        </td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<div class="text-center py-8 text-sm text-[var(--muted)]">No sessions logged yet. Hit Start Session above to log your first block.</div>`}
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  function renderScriptContent(tab) {
+    if (tab === "intro") {
+      return `
+        <div><strong class="text-orange">1. Business (3 min):</strong> What jobs do you want more of? Average job value? Where do leads come from today?</div>
+        <div><strong class="text-orange">2. The Gap (5 min):</strong> When are things slowest? Tried ads before? When a lead comes in, how fast does someone call back?</div>
+        <div class="script-quote">"I build the ads, landing page, and instant text alerts. You just call the leads within 5 minutes and book the job."</div>
+        <div><strong class="text-orange">3. The Offer:</strong> <strong>$497</strong> one-time setup · <strong>$650/mo</strong> founding rate (month-to-month) · Client pays Meta directly ($20/day min). <strong>Guarantee: 10 leads in 30 days or I work for free until you hit 10.</strong></div>
+        <div class="script-quote">"Based on what you told me, this is a strong fit. Want to get started? I'll send the $497 Stripe invoice today and book our 45-min kickoff."</div>
+      `;
+    }
+    if (tab === "lead") {
+      return `
+        <div class="text-xs font-bold uppercase text-orange">Rule: Call every new lead within 5 minutes</div>
+        <div class="script-quote">"Hi [Name], this is [You] with [Company]. You just requested info about our [Offer] on Facebook. Got a quick minute?"</div>
+        <div><strong>Qualify:</strong> What's going on with your [door/AC/roof]? Is it urgent or can it wait a few days? What's the address?</div>
+        <div class="script-quote">"We handle that every day. I've got [Day] at [Time 1] or [Time 2]—which works better?"</div>
+        <div><strong>No answer?</strong> Leave a 10-second voicemail + send an immediate text: <em>"Hi [Name], it's [You] with [Company]—got your Facebook request about [Offer]. When's a good time to chat?"</em></div>
+      `;
+    }
+    return `
+      <div><strong class="text-orange">Honest Opener:</strong></div>
+      <div class="script-quote">"Hey [Name], it's Ryan with Wasatch Ad Co. This is a cold call—want to hang up, or give me 30 seconds to tell you why I called?"</div>
+      <div><strong class="text-orange">Reason:</strong> "I help Utah home-service crews stay booked through slow months with done-for-you Facebook ads. Are you booked solid, or could you use more jobs?"</div>
+      <div><strong class="text-orange">The Takeaway:</strong> <em>"Honestly, if you're totally full I don't know that you'd even need us."</em></div>
+      <div><strong class="text-orange">Gatekeeper (5 steps):</strong> 1) Get their name · 2) Ask who handles marketing · 3) Best time to catch owner · 4) Direct line · 5) Leave short message ("Ryan called about slow-month jobs, I'll try him after 4").</div>
+      <div class="space-y-1.5 pt-1">
+        <strong class="text-orange">Top Objections:</strong>
+        <div>• <strong>"Tried FB ads, got junk":</strong> "Usually the targeting or form. I filter for real homeowners and guarantee 10 leads in 30 days."</div>
+        <div>• <strong>"Busy enough":</strong> "Great spot to be in. Does that hold through January and February too?"</div>
+        <div>• <strong>"Send me info":</strong> "Happy to. So I send something useful, what's your slowest month? Even better—15 min Thursday to show you a mock-up?"</div>
+        <div>• <strong>"How much?":</strong> "$497 setup, $650/mo month-to-month, ad spend goes straight to Facebook. Worth 15 min Thursday or Friday?"</div>
+      </div>
+    `;
+  }
+
+  // ---------- RENDER: MODE 2 (AD SPRINT) ----------
+  function renderAdSprint() {
+    const sp = S.sprint;
+    if (!clientById(sp.clientId) && S.clients.length) sp.clientId = S.clients[0].id;
+    const c = clientById(sp.clientId);
+    const stages = [
+      { n: 1, t: "Target", m: 3 },
+      { n: 2, t: "Hooks", m: 5 },
+      { n: 3, t: "Pick 3", m: 4 },
+      { n: 4, t: "Studio", m: 13 }
+    ];
+    const doneCount = sp.done.filter(Boolean).length;
+    const sprintElapsed = sp.startedAt ? Math.floor((Date.now() - sp.startedAt) / 1000) : 0;
+    const fmtSprint = `${Math.floor(sprintElapsed / 60)}:${String(sprintElapsed % 60).padStart(2, "0")}`;
+
+    // Ensure Studio has a valid ad selected
+    if (!adById(UI.studio.adId) && S.ads.length) UI.studio.adId = S.ads[0].id;
+    const activeAd = adById(UI.studio.adId);
+
+    const ridgePts = [[40, 125], [290, 95], [560, 62], [840, 26]];
+
+    return `
+      <div class="space-y-6">
+        <!-- WASATCH RIDGE 4-STAGE SPRINT HEADER -->
+        <section class="card overflow-hidden">
+          <div class="bg-navy text-white p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-orange">25-Minute Creative Sprint</span>
+              <h1 class="font-display font-black text-2xl sm:text-3xl leading-tight">Ad Factory</h1>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="sprintClock" class="font-display font-black text-2xl tabular bg-white/10 px-3.5 py-1 rounded-xl">${sp.startedAt ? fmtSprint + " / 25:00" : "Par 25:00"}</span>
+              ${!sp.startedAt
+                ? `<button id="btnSprintStart" type="button" class="btn btn-pri">Start Sprint</button>`
+                : `<button id="btnSprintReset" type="button" class="btn btn-sm bg-white/10 text-white border-white/20">New Sprint</button>`}
+            </div>
+          </div>
+
+          <!-- Compact Mountain Ridge SVG -->
+          <div class="bg-[#0e233a] px-4 pt-2 pb-4">
+            <svg viewBox="0 0 920 145" class="w-full h-auto max-h-32" role="img" aria-label="4-stage creative sprint">
+              <polygon fill="#193454" points="0,145 0,115 160,82 320,104 500,58 680,84 840,26 920,58 920,145"/>
+              <polyline fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3" stroke-dasharray="4 6" points="40,125 290,95 560,62 840,26"/>
+              ${doneCount > 0 ? `<polyline fill="none" stroke="#ff7a1a" stroke-width="4" points="${ridgePts.slice(0, Math.min(4, doneCount + 1)).map(p => p.join(",")).join(" ")}"/>` : ""}
+              ${stages.map((st, idx) => {
+                const [x, y] = ridgePts[idx];
+                const isDone = !!sp.done[idx];
+                const isNow = sp.stage === idx;
+                return `
+                  <g class="cursor-pointer" data-sprint-stage="${idx}">
+                    <circle cx="${x}" cy="${y}" r="${isNow ? 17 : 14}" fill="${isDone ? "#ff7a1a" : "#14304f"}" stroke="${isNow || isDone ? "#ff7a1a" : "#ffffff"}" stroke-width="${isNow ? 4 : 2}"/>
+                    <text x="${x}" y="${y + 5}" text-anchor="middle" fill="#ffffff" font-family="Archivo, sans-serif" font-weight="900" font-size="13">${isDone ? "✓" : st.n}</text>
+                    <text x="${x}" y="${y + 34}" text-anchor="middle" fill="${isNow ? "#ff7a1a" : "#cbd5e1"}" font-family="Lexend, sans-serif" font-weight="700" font-size="12">${st.t} (${st.m}m)</text>
+                  </g>
+                `;
+              }).join("")}
+            </svg>
+          </div>
+
+          <!-- ACTIVE STAGE BODY -->
+          <div class="p-5 sm:p-6">
+            ${sp.stage === 0 ? renderStageTarget(sp, c)
+              : sp.stage === 1 ? renderStageHooks(sp, c)
+              : sp.stage === 2 ? renderStagePick(sp)
+              : renderStageStudio(activeAd, sp)}
+          </div>
+        </section>
+
+        <!-- VISUAL AD PIPELINE -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display font-black text-xl">Visual Ad Pipeline</h2>
+            <span class="text-xs text-[var(--muted)]">${S.ads.length} total ads</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            ${["Drafting", "Ready", "Live", "Paused"].map(status => {
+              const items = S.ads.filter(a => a.status === status);
+              return `
+                <div class="card-soft p-3.5 space-y-3">
+                  <div class="flex items-center justify-between pb-2 border-b border-[var(--line)]">
+                    <span class="font-display font-black text-base uppercase">${status}</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--surface)]">${items.length}</span>
+                  </div>
+                  <div class="space-y-2.5">
+                    ${items.length ? items.map(a => `
+                      <div class="card p-3 space-y-2">
+                        <div class="flex items-start gap-2.5">
+                          <canvas width="56" height="56" data-thumb-id="${esc(a.id)}" class="w-14 h-14 rounded-lg border border-[var(--line)] flex-shrink-0"></canvas>
+                          <div class="min-w-0 flex-1">
+                            <div class="text-[11px] font-bold text-orange truncate">${esc(a.id)}</div>
+                            <div class="text-xs font-semibold line-clamp-2 leading-snug mt-0.5">${esc(a.hook || "No hook")}</div>
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                          <button type="button" data-open-studio="${esc(a.id)}" class="btn btn-sm">Studio</button>
+                          <button type="button" data-copy-ad="${esc(a.id)}" class="btn btn-sm">Copy</button>
+                          ${status !== "Live" ? `<button type="button" data-mark-live="${esc(a.id)}" class="btn btn-sm btn-pri">Live</button>` : ""}
+                        </div>
+                      </div>
+                    `).join("") : `<div class="text-xs text-center text-[var(--muted)] py-5">None</div>`}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  function renderStageTarget(sp, c) {
+    return `
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-black text-xl">Stage 1: Lock Target (3 min)</h2>
+            <p class="text-sm text-[var(--muted)]">One client, one offer, one angle. Don't mix angles in one sprint.</p>
+          </div>
+          <button id="btnQuickClient" type="button" class="btn btn-sm">+ Quick Add Client</button>
+        </div>
+        ${S.clients.length ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-[var(--muted)] mb-1">Client</label>
+              <select id="spClient" class="inp">
+                ${S.clients.map(cl => `<option value="${esc(cl.id)}" ${cl.id === sp.clientId ? "selected" : ""}>${esc(cl.name)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[var(--muted)] mb-1">Front-End Offer</label>
+              <input id="spOffer" type="text" class="inp" value="${esc(sp.offer)}" placeholder="$89 Tune-Up">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[var(--muted)] mb-1">Angle</label>
+              <input id="spAngle" type="text" class="inp" value="${esc(sp.angle)}" placeholder="Beat Winter">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[var(--muted)] mb-1">Ad ID Tag</label>
+              <input id="spTag" type="text" maxlength="10" class="inp uppercase" value="${esc(sp.tag)}" placeholder="WINTER">
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <span class="text-xs text-[var(--muted)]">Next Ad ID preview: <strong class="text-orange">${esc(nextAdId(c, sp.tag || sp.angle))}</strong></span>
+            <button id="btnTargetDone" type="button" class="btn btn-pri">Lock Target → Hooks</button>
+          </div>
+        ` : `<div class="text-sm text-[var(--muted)]">Add a client first to start your sprint.</div>`}
+      </div>
+    `;
+  }
+
+  function renderStageHooks(sp, c) {
+    return `
+      <div class="space-y-4">
+        <div>
+          <h2 class="font-display font-black text-xl">Stage 2: Generate Hooks (5 min)</h2>
+          <p class="text-sm text-[var(--muted)]">Generate 10 proven local hooks instantly, or paste custom ones from Gemini/Claude.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btnGenLocalHooks" type="button" class="btn btn-pri">⚡ Generate 10 Local Hooks</button>
+          <button id="btnCopyAiPrompt" type="button" class="btn">Copy AI Prompt</button>
+          ${sp.hooks.length ? `<button type="button" data-sprint-stage="2" class="btn btn-navy">Go to Pick 3 (${sp.hooks.length} ready) →</button>` : ""}
+        </div>
+        <details class="card-soft p-4">
+          <summary class="cursor-pointer font-bold text-sm">Paste hooks from Gemini / Claude instead</summary>
+          <div class="mt-3 space-y-2.5">
+            <textarea id="inPasteHooks" rows="4" class="inp" placeholder="Paste one hook per line..."></textarea>
+            <button id="btnUsePastedHooks" type="button" class="btn btn-navy btn-sm">Use Pasted Hooks → Pick 3</button>
+          </div>
+        </details>
+      </div>
+    `;
+  }
+
+  function renderStagePick(sp) {
+    if (!sp.hooks.length) {
+      return `<div class="text-center py-8 space-y-3"><p class="text-sm text-[var(--muted)]">No hooks generated yet.</p><button type="button" data-sprint-stage="1" class="btn btn-pri">← Go to Stage 2: Hooks</button></div>`;
+    }
+    return `
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-black text-xl">Stage 3: Pick 3 Hooks (4 min)</h2>
+            <p class="text-sm text-[var(--muted)]">Click up to 3 hooks. Aim for under 12 words so they read in 1 second.</p>
+          </div>
+          <span class="text-sm font-bold text-orange">${sp.picked.length} / 3 picked</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          ${sp.hooks.map((h, i) => {
+            const on = sp.picked.includes(i);
+            const wc = words(h.t);
+            return `
+              <button type="button" data-pick-hook="${i}" class="text-left p-3.5 rounded-xl border-2 transition flex flex-col justify-between gap-2 ${on ? "border-orange bg-orange/10" : "border-[var(--line)] bg-[var(--surface-2)] hover:border-[var(--muted)]"}">
+                <div class="font-bold text-sm leading-snug">${esc(h.t)}</div>
+                <div class="flex items-center justify-between text-[11px] font-semibold text-[var(--muted)]">
+                  <span>${esc(h.type || "Custom")}</span>
+                  <span class="${wc > 12 ? "text-kill font-bold" : ""}">${wc} words</span>
+                </div>
+              </button>
+            `;
+          }).join("")}
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button id="btnDraftPicked" type="button" class="btn btn-pri" ${sp.picked.length ? "" : "disabled"}>
+            Draft ${sp.picked.length || ""} Ad${sp.picked.length === 1 ? "" : "s"} → Open Studio
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderStageStudio(ad, sp) {
+    if (!ad) {
+      return `<div class="text-center py-8 space-y-3"><p class="text-sm text-[var(--muted)]">No ads in Studio yet. Draft 3 from Stage 3.</p><button type="button" data-sprint-stage="2" class="btn btn-pri">← Go to Pick 3</button></div>`;
+    }
+    const drafts = S.ads.filter(a => a.status === "Drafting");
+    return `
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-display font-black text-xl">Stage 4: Studio (13 min)</h2>
+            <p class="text-sm text-[var(--muted)]">Design, export Square &amp; Vertical PNGs, and move straight to the next draft.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="stAdSelect" class="inp py-1.5 text-xs w-auto">
+              ${S.ads.map(x => `<option value="${esc(x.id)}" ${x.id === ad.id ? "selected" : ""}>${esc(x.id)} (${x.status})</option>`).join("")}
+            </select>
+            ${drafts.length > 1 ? `<button id="btnNextDraft" type="button" class="btn btn-navy btn-sm">Next Draft →</button>` : ""}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Controls -->
+          <div class="lg:col-span-5 space-y-3.5">
+            <div class="grid grid-cols-4 gap-2">
+              ${[["billboard", "Billboard"], ["photo", "Photo"], ["split", "Split"], ["price", "Price Tag"]].map(([k, l]) => `
+                <button type="button" data-st-tpl="${k}" class="py-2 px-1 rounded-xl border-2 text-xs font-bold transition ${(ad.tpl || "billboard") === k ? "border-orange bg-orange/10 text-orange" : "border-[var(--line)]"}">${l}</button>
+              `).join("")}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex rounded-xl bg-[var(--surface-2)] p-1">
+                <button type="button" data-st-fmt="square" class="px-3 py-1 rounded-lg text-xs font-bold ${UI.studio.fmt === "square" ? "bg-navy text-white" : ""}">Square 1:1</button>
+                <button type="button" data-st-fmt="vertical" class="px-3 py-1 rounded-lg text-xs font-bold ${UI.studio.fmt === "vertical" ? "bg-navy text-white" : ""}">Vertical 9:16</button>
+              </div>
+              ${UI.studio.fmt === "vertical" ? `
+                <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+                  <input id="chkSafeGuide" type="checkbox" ${UI.studio.safeGuide ? "checked" : ""}> Safe-zone guide
+                </label>` : ""}
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-[var(--muted)] mb-1">Hook (on image)</label>
+              <textarea id="stHook" rows="2" class="inp">${esc(ad.hook)}</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold text-[var(--muted)] mb-1">Offer Badge</label>
+                <input id="stBadge" type="text" class="inp" value="${esc(ad.badge || ad.offer)}">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-[var(--muted)] mb-1">Headline</label>
+                <input id="stHeadline" type="text" class="inp" value="${esc(ad.headline)}">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[var(--muted)] mb-1">Primary Text</label>
+              <textarea id="stPrimary" rows="2" class="inp text-xs">${esc(ad.primary)}</textarea>
+            </div>
+
+            <!-- Photo Upload -->
+            <div id="photoDropZone" class="card-soft p-3 border-dashed flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button id="btnUploadPhoto" type="button" class="btn btn-sm">Upload Job Photo</button>
+                ${ad.photoDataUrl ? `<button id="btnClearStudioPhoto" type="button" class="btn btn-sm text-kill">Remove</button>` : `<span class="text-xs text-[var(--muted)]">or drag &amp; drop here</span>`}
+              </div>
+              ${ad.photoDataUrl ? `
+                <div class="w-full pt-1">
+                  <label class="text-[11px] font-bold text-[var(--muted)]">Photo Vertical Focus</label>
+                  <input id="stFocus" type="range" min="0" max="100" value="${ad.focus ?? 50}" class="os-range">
+                </div>` : ""}
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="btnExportOne" type="button" class="btn btn-pri flex-1">Export ${UI.studio.fmt === "square" ? "Square" : "Vertical"} PNG</button>
+              <button id="btnExportBoth" type="button" class="btn btn-navy flex-1">Export Both</button>
+            </div>
+          </div>
+
+          <!-- Canvas Preview -->
+          <div class="lg:col-span-7 card-soft p-4 flex items-center justify-center">
+            <canvas id="studioCanvas" width="1080" height="${UI.studio.fmt === "vertical" ? 1920 : 1080}" class="max-w-full max-h-[540px] w-auto h-auto rounded-lg shadow-lg"></canvas>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- RENDER: MODE 3 (SCOREBOARD) ----------
+  function renderScoreboard() {
+    const mrr = S.clients.reduce((sum, c) => sum + num(c.fee), 0);
+    const fee = num(S.settings.currentFee) || 650;
+    const needed = Math.ceil(40000 / Math.max(1, fee));
+    const pct40k = Math.min(100, (mrr / 40000) * 100);
+    const campPts = [[40, 140], [185, 118], [340, 96], [510, 72], [685, 48], [860, 22]];
+
+    // Progress along camp segments
+    let segIdx = 0;
+    while (segIdx < CAMPS.length - 1 && mrr >= CAMPS[segIdx + 1].at) segIdx++;
+    const liveAds = S.ads.filter(a => a.status === "Live" || a.status === "Paused" || num(a.spend) > 0);
+
+    // Group performance by hookType
+    const hookMap = {};
+    liveAds.forEach(a => {
+      const k = a.hookType || "Uncategorized";
+      const st = adStats(a);
+      if (!hookMap[k]) hookMap[k] = { type: k, count: 0, spend: 0, leads: 0 };
+      hookMap[k].count++;
+      hookMap[k].spend += st.sp;
+      hookMap[k].leads += st.le;
+    });
+    const hookRows = Object.values(hookMap).sort((a, b) => {
+      const ca = a.leads > 0 ? a.spend / a.leads : 9999;
+      const cb = b.leads > 0 ? b.spend / b.leads : 9999;
+      return ca - cb;
+    });
+
+    return `
+      <div class="space-y-6">
+        <!-- THE $40K CLIMB -->
+        <section class="card overflow-hidden">
+          <div class="p-5 sm:p-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-orange">Monthly Recurring Revenue</span>
+              <div class="font-display font-black text-4xl sm:text-5xl tabular leading-none mt-1">
+                ${money(mrr)} <span class="text-xl text-[var(--muted)]">/ $40,000</span>
+              </div>
+            </div>
+            <div class="card-soft px-4 py-2.5 flex items-center gap-3">
+              <div class="text-xs">
+                <div class="font-bold text-[var(--muted)]">Clients needed at</div>
+                <div class="flex items-center gap-1 mt-0.5">
+                  <span>$</span>
+                  <input id="inCurFee" type="number" min="100" step="50" value="${fee}" class="w-20 px-1.5 py-0.5 rounded border border-[var(--line)] bg-[var(--surface)] font-bold tabular">
+                  <span>/mo:</span>
+                </div>
+              </div>
+              <div class="font-display font-black text-3xl text-orange tabular">${needed}</div>
+            </div>
+          </div>
+
+          <div class="bg-navy px-4 pt-3 pb-4">
+            <svg viewBox="0 0 920 165" class="w-full h-auto max-h-40" role="img" aria-label="The $40k monthly revenue climb">
+              <polygon fill="#1c3f66" points="0,165 0,140 185,118 340,96 510,72 685,48 860,22 920,50 920,165"/>
+              <polyline fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="3" stroke-dasharray="4 6" points="${campPts.map(p => p.join(",")).join(" ")}"/>
+              <polyline fill="none" stroke="#ff7a1a" stroke-width="5" points="${campPts.slice(0, segIdx + 1).map(p => p.join(",")).join(" ")}"/>
+              ${CAMPS.map((cp, i) => {
+                const [x, y] = campPts[i];
+                const reached = mrr >= cp.at;
+                return `
+                  <g>
+                    <circle cx="${x}" cy="${y}" r="8" fill="${reached ? "#ff7a1a" : "#14304f"}" stroke="#ffffff" stroke-width="2.5"/>
+                    <text x="${x}" y="${y + 24}" text-anchor="middle" fill="#ffffff" font-family="Archivo, sans-serif" font-weight="800" font-size="12">${cp.label}</text>
+                    <text x="${x}" y="${y + 39}" text-anchor="middle" fill="#94a3b8" font-family="Lexend, sans-serif" font-size="10">${cp.name}</text>
+                  </g>
+                `;
+              }).join("")}
+            </svg>
+          </div>
+          <div class="px-5 py-3 flex items-center justify-between text-xs text-[var(--muted)]">
+            <span>${S.clients.length} active client${S.clients.length === 1 ? "" : "s"}</span>
+            <span class="font-bold">${pct40k.toFixed(1)}% to $40K summit</span>
+          </div>
+        </section>
+
+        <!-- ACTIVE CLIENTS & BRAND KITS -->
+        <section class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display font-black text-xl">Active Clients &amp; Onboarding</h2>
+            <button id="btnToggleAddClient" type="button" class="btn btn-pri btn-sm">${UI.showAddClient ? "Close Form" : "+ Add Client"}</button>
+          </div>
+
+          ${UI.showAddClient ? `
+            <form id="formAddClient" class="card-soft p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <input id="ncName" type="text" required class="inp" placeholder="Business Name *">
+              <input id="ncTrade" type="text" class="inp" placeholder="Trade (e.g. Garage Door)">
+              <input id="ncArea" type="text" class="inp" placeholder="City / Service Area">
+              <input id="ncFee" type="number" min="0" step="50" class="inp" placeholder="Monthly Fee ($)" value="${fee}">
+              <input id="ncOffer" type="text" class="inp" placeholder="Primary Offer (e.g. $89 Tune-Up)">
+              <input id="ncPhone" type="text" class="inp" placeholder="Phone on Ads">
+              <div class="flex items-center gap-2">
+                <label class="text-xs font-bold">Colors:</label>
+                <input id="ncC1" type="color" value="#14304f" class="h-9 w-12 rounded cursor-pointer">
+                <input id="ncC2" type="color" value="#ff7a1a" class="h-9 w-12 rounded cursor-pointer">
+              </div>
+              <button type="submit" class="btn btn-navy">Save Client</button>
+            </form>
+          ` : ""}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${S.clients.length ? S.clients.map(c => {
+              const doneN = ONBOARDING_STEPS.filter(st => c.checks && c.checks[st.k]).length;
+              return `
+                <div class="card-soft p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="w-3.5 h-3.5 rounded-full" style="background:${esc(c.c1 || "#14304f")}"></span>
+                        <span class="w-3.5 h-3.5 rounded-full" style="background:${esc(c.c2 || "#ff7a1a")}"></span>
+                        <strong class="font-display font-black text-lg">${esc(c.name)}</strong>
+                      </div>
+                      <div class="text-xs text-[var(--muted)] mt-0.5">${esc([c.trade, c.area, c.offer].filter(Boolean).join(" · "))}</div>
+                    </div>
+                    <div class="text-right">
+                      <div class="font-display font-black text-xl text-win tabular">${money(c.fee)}/mo</div>
+                      <button type="button" data-del-client="${esc(c.id)}" class="text-[11px] text-[var(--muted)] hover:text-kill">
+                        ${UI.armedId === "cli:" + c.id ? "Confirm remove" : "Remove"}
+                      </button>
+                    </div>
+                  </div>
+                  <details>
+                    <summary class="cursor-pointer text-xs font-bold flex items-center justify-between">
+                      <span>Onboarding Checklist (${doneN}/${ONBOARDING_STEPS.length})</span>
+                      <span class="text-orange">${Math.round((doneN / ONBOARDING_STEPS.length) * 100)}%</span>
+                    </summary>
+                    <div class="progress-track my-2"><div class="progress-fill ${doneN === ONBOARDING_STEPS.length ? "win" : ""}" style="width:${(doneN / ONBOARDING_STEPS.length) * 100}%"></div></div>
+                    <div class="space-y-1.5 pt-1">
+                      ${ONBOARDING_STEPS.map(st => `
+                        <label class="flex items-center gap-2 text-xs cursor-pointer">
+                          <input type="checkbox" data-cli-chk="${esc(c.id)}" data-chk-k="${st.k}" ${c.checks && c.checks[st.k] ? "checked" : ""}>
+                          <span class="${c.checks && c.checks[st.k] ? "line-through opacity-60" : ""}">${st.t}</span>
+                        </label>
+                      `).join("")}
+                    </div>
+                  </details>
+                </div>
+              `;
+            }).join("") : `<div class="text-sm text-[var(--muted)]">No active clients yet. Click "+ Add Client" when you sign your first one!</div>`}
+          </div>
+        </section>
+
+        <!-- AD PERFORMANCE SCOREBOARD -->
+        <section class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-black text-xl">Ad Performance Scoreboard</h2>
+              <p class="text-xs text-[var(--muted)]">Type in weekly Meta numbers to flag Winners and Kill losers automatically.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span>Target CPL ($):</span>
+              <input id="inTargetCpl" type="number" min="5" step="5" value="${num(S.settings.targetCpl) || 20}" class="w-16 px-2 py-1 rounded-lg border border-[var(--line)] bg-transparent text-right tabular">
+            </div>
+          </div>
+
+          ${liveAds.length ? `
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm min-w-[820px]">
+                <thead>
+                  <tr class="text-left text-xs text-[var(--muted)] border-b border-[var(--line)]">
+                    <th class="py-2 pr-3">Ad</th>
+                    <th class="py-2 pr-2 text-right">Spend $</th>
+                    <th class="py-2 pr-2 text-right">Impr</th>
+                    <th class="py-2 pr-2 text-right">Clicks</th>
+                    <th class="py-2 pr-2 text-right">Leads</th>
+                    <th class="py-2 pr-2 text-right">CTR</th>
+                    <th class="py-2 pr-2 text-right">CPL</th>
+                    <th class="py-2 pr-2">Suggested</th>
+                    <th class="py-2">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${liveAds.map(a => {
+                    const st = adStats(a);
+                    const sug = suggestVerdict(a);
+                    const badgeCol = sug.v === "Winner" ? "bg-green-100 text-win" : sug.v === "Kill" ? "bg-red-100 text-kill" : "bg-slate-200 text-slate-700";
+                    return `
+                      <tr class="border-b border-[var(--line)] last:border-0">
+                        <td class="py-2.5 pr-3">
+                          <div class="flex items-center gap-2.5">
+                            <canvas width="48" height="48" data-thumb-id="${esc(a.id)}" class="w-12 h-12 rounded-lg border border-[var(--line)] flex-shrink-0"></canvas>
+                            <div class="min-w-0">
+                              <div class="text-xs font-bold text-orange">${esc(a.id)}</div>
+                              <div class="text-xs text-[var(--muted)] truncate max-w-[180px]">${esc(a.hook)}</div>
+                            </div>
+                          </div>
+                        </td>
+                        ${["spend", "impr", "clicks", "leads"].map(f => `
+                          <td class="py-2 pr-2 text-right">
+                            <input type="number" min="0" data-ad-stat="${esc(a.id)}" data-f="${f}" value="${esc(a[f] ?? "")}" class="w-20 px-2 py-1 rounded-lg border border-[var(--line)] bg-transparent text-right tabular text-xs font-semibold">
+                          </td>
+                        `).join("")}
+                        <td class="py-2 pr-2 text-right tabular text-xs">${st.ctr != null ? (st.ctr * 100).toFixed(2) + "%" : "—"}</td>
+                        <td class="py-2 pr-2 text-right tabular font-bold text-xs">${st.cpl != null ? money2(st.cpl) : "—"}</td>
+                        <td class="py-2 pr-2">
+                          <span class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeCol}">${sug.v}</span>
+                          <div class="text-[10px] text-[var(--muted)] mt-0.5">${esc(sug.why)}</div>
+                        </td>
+                        <td class="py-2">
+                          <div class="flex flex-wrap gap-1">
+                            ${a.verdict !== sug.v ? `<button type="button" data-log-verdict="${esc(a.id)}" data-v="${sug.v}" class="btn btn-sm">Log ${sug.v}</button>` : ""}
+                            ${(a.verdict === "Winner" || sug.v === "Winner") ? `<button type="button" data-mult-ad="${esc(a.id)}" class="btn btn-sm btn-pri">Multiply ×3</button>` : ""}
+                            ${(a.verdict === "Kill" || sug.v === "Kill") && a.status === "Live" ? `<button type="button" data-pause-ad="${esc(a.id)}" class="btn btn-sm text-kill">Pause</button>` : ""}
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="text-center py-6 text-sm text-[var(--muted)]">Mark an ad Live in Ad Sprint to track its numbers here.</div>`}
+
+          <!-- BEST HOOK TYPES SUMMARY -->
+          ${hookRows.length ? `
+            <div class="pt-3 border-t border-[var(--line)]">
+              <h3 class="font-display font-black text-base mb-2">Best Hook Types (by Avg CPL)</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                ${hookRows.map(r => `
+                  <div class="card-soft p-3 flex items-center justify-between">
+                    <div>
+                      <div class="font-bold text-xs">${esc(r.type)}</div>
+                      <div class="text-[11px] text-[var(--muted)]">${r.count} ad${r.count === 1 ? "" : "s"} · ${r.leads} lead${r.leads === 1 ? "" : "s"}</div>
+                    </div>
+                    <div class="font-display font-black text-lg tabular text-win">${r.leads > 0 ? money2(r.spend / r.leads) : "—"}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+        </section>
+      </div>
+    `;
+  }
+
+  // ---------- MAIN RENDER ----------
+  function render() {
+    updateTopBar();
+    const main = document.getElementById("appMain");
+    if (UI.mode === "dial") main.innerHTML = renderDialMode();
+    else if (UI.mode === "sprint") main.innerHTML = renderAdSprint();
+    else main.innerHTML = renderScoreboard();
+
+    if (UI.mode === "sprint") {
+      paintStudioCanvas();
+      paintAllThumbs();
+    } else if (UI.mode === "scoreboard") {
+      paintAllThumbs();
+    }
+    bindDynamicEvents();
+  }
+
+  // ---------- LIVE CALL COUNTER LOGIC ----------
+  function bumpCall(k, delta) {
+    const lc = UI.liveCall;
+    if (!lc.running && delta > 0) {
+      lc.running = true;
+      lc.paused = false;
+      lc.startMs = Date.now();
+      startCallClock();
+    }
+    const next = Math.max(0, lc[k] + delta);
+    lc[k] = next;
+    if (delta > 0) {
+      if (lc.meetings > lc.convos) lc.convos = lc.meetings;
+      if (lc.convos > lc.dials) lc.dials = lc.convos;
+      chime(k === "meetings" ? "booked" : "tick");
+    } else {
+      if (lc.dials < lc.convos) lc.convos = lc.dials;
+      if (lc.convos < lc.meetings) lc.meetings = lc.convos;
+    }
+    render();
+  }
+
+  function startCallClock() {
+    clearInterval(callTimer);
+    callTimer = setInterval(() => {
+      const el = document.getElementById("callClock");
+      const lc = UI.liveCall;
+      if (!el || !lc.running || lc.paused) return;
+      const ms = lc.elapsedMs + (Date.now() - lc.startMs);
+      const sec = Math.floor(ms / 1000);
+      el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+    }, 1000);
+  }
+
+  function startSprintClock() {
+    clearInterval(sprintTimer);
+    sprintTimer = setInterval(() => {
+      const el = document.getElementById("sprintClock");
+      if (!el || !S.sprint.startedAt) return;
+      const sec = Math.floor((Date.now() - S.sprint.startedAt) / 1000);
+      el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")} / 25:00`;
+    }, 1000);
+  }
+
+  // ---------- EXPORT PNG ----------
+  function exportStudioPng(both) {
+    const ad = adById(UI.studio.adId);
+    if (!ad) return;
+    const fmts = both ? ["square", "vertical"] : [UI.studio.fmt];
+    fmts.forEach(fmt => {
+      const c = document.createElement("canvas");
+      c.width = 1080;
+      c.height = fmt === "vertical" ? 1920 : 1080;
+      drawAdCanvas(c.getContext("2d"), 1080, c.height, ad, false);
+      const a = document.createElement("a");
+      a.download = `${ad.id}-${fmt}.png`;
+      a.href = c.toDataURL("image/png");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+    if (ad.status === "Drafting") {
+      ad.status = "Ready";
+      S.sprint.done[3] = 1;
+      awardFeet(35, `Exported ${ad.id}`);
+    } else {
+      toast(`Exported ${ad.id}`);
+    }
+    saveState();
+    render();
+  }
+
+  // ---------- BIND DYNAMIC EVENTS ----------
+  function bindDynamicEvents() {
+    // Dial Mode
+    const naCheck = document.getElementById("btnNaCheck");
+    if (naCheck) {
+      naCheck.addEventListener("click", e => {
+        const today = isoDate(new Date());
+        const on = S.settings.nextActionDone !== today;
+        S.settings.nextActionDone = on ? today : "";
+        saveState();
+        if (on) {
+          const r = naCheck.getBoundingClientRect();
+          confettiBurst(r.left + r.width / 2, r.top + r.height / 2);
+          chime("step");
+          awardFeet(15, "Daily action done");
+        }
+        render();
+      });
+    }
+    const inNa = document.getElementById("inNextAction");
+    if (inNa) inNa.addEventListener("input", e => { S.settings.nextAction = e.target.value; saveState(); });
+
+    const inWkT = document.getElementById("inWkTarget");
+    if (inWkT) inWkT.addEventListener("change", e => { S.settings.weeklyTarget = Math.max(10, num(e.target.value)); saveState(); render(); });
+
+    const inCallTrade = document.getElementById("inCallTrade");
+    if (inCallTrade) inCallTrade.addEventListener("change", e => { UI.liveCall.trade = e.target.value; });
+
+    const inCallNote = document.getElementById("inCallNote");
+    if (inCallNote) inCallNote.addEventListener("input", e => { UI.liveCall.note = e.target.value; });
+
+    document.querySelectorAll("[data-bump]").forEach(b => {
+      b.addEventListener("click", () => bumpCall(b.dataset.bump, Number(b.dataset.delta)));
+    });
+
+    const btnCallStart = document.getElementById("btnCallStart");
+    if (btnCallStart) btnCallStart.addEventListener("click", () => {
+      UI.liveCall.running = true; UI.liveCall.paused = false; UI.liveCall.startMs = Date.now();
+      chime("step"); startCallClock(); render();
+    });
+
+    const btnCallPause = document.getElementById("btnCallPause");
+    if (btnCallPause) btnCallPause.addEventListener("click", () => {
+      const lc = UI.liveCall;
+      if (lc.paused) { lc.paused = false; lc.startMs = Date.now(); startCallClock(); }
+      else { lc.elapsedMs += Date.now() - lc.startMs; lc.paused = true; }
+      render();
+    });
+
+    const btnCallReset = document.getElementById("btnCallReset");
+    if (btnCallReset) btnCallReset.addEventListener("click", () => {
+      clearInterval(callTimer);
+      UI.liveCall = { running: false, paused: false, startMs: 0, elapsedMs: 0, dials: 0, convos: 0, meetings: 0, trade: UI.liveCall.trade, note: "" };
+      render();
+    });
+
+    const btnCallSave = document.getElementById("btnCallSave");
+    if (btnCallSave) btnCallSave.addEventListener("click", () => {
+      const lc = UI.liveCall;
+      const ms = lc.elapsedMs + (lc.running && !lc.paused ? Date.now() - lc.startMs : 0);
+      const mins = Math.max(1, Math.round(ms / 60000));
+      const rec = {
+        id: "ses_" + Date.now(),
+        date: isoDate(new Date()),
+        trade: lc.trade,
+        dials: lc.dials,
+        convos: lc.convos,
+        meetings: lc.meetings,
+        clients: 0,
+        note: lc.note.trim(),
+        minutes: mins,
+        createdAt: Date.now()
+      };
+      if (rec.dials || rec.convos || rec.meetings) {
+        S.sessions.push(rec);
+        const ft = rec.dials * 2 + rec.meetings * 40;
+        awardFeet(ft);
+        chime(rec.meetings > 0 ? "win" : "step");
+        const recap = `Call Session (${rec.date} · ${rec.trade}) — ${rec.dials} dials, ${rec.convos} owners, ${rec.meetings} booked in ${mins}m.` + (rec.note ? ` Notes: ${rec.note}` : "");
+        toast(`Saved ${rec.dials} dials (+${ft} ft).`, {
+          label: "Copy Recap",
+          onClick: () => copyToClipboard(recap, "Session recap copied!")
+        });
+      }
+      clearInterval(callTimer);
+      UI.liveCall = { running: false, paused: false, startMs: 0, elapsedMs: 0, dials: 0, convos: 0, meetings: 0, trade: lc.trade, note: "" };
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll("[data-script]").forEach(b => {
+      b.addEventListener("click", () => { UI.scriptTab = b.dataset.script; render(); });
+    });
+
+    document.querySelectorAll("[data-del-ses]").forEach(b => {
+      b.addEventListener("click", () => {
+        const key = "ses:" + b.dataset.delSes;
+        if (UI.armedId !== key) { UI.armedId = key; render(); return; }
+        S.sessions = S.sessions.filter(s => s.id !== b.dataset.delSes);
+        UI.armedId = "";
+        saveState(); render();
+      });
+    });
+
+    // Ad Sprint Events
+    document.querySelectorAll("[data-sprint-stage]").forEach(el => {
+      el.addEventListener("click", () => { S.sprint.stage = Number(el.dataset.sprintStage); saveState(); render(); });
+    });
+
+    const btnSprintStart = document.getElementById("btnSprintStart");
+    if (btnSprintStart) btnSprintStart.addEventListener("click", () => {
+      S.sprint.startedAt = Date.now();
+      saveState(); startSprintClock(); chime("step"); render();
+    });
+
+    const btnSprintReset = document.getElementById("btnSprintReset");
+    if (btnSprintReset) btnSprintReset.addEventListener("click", () => {
+      S.sprint = { ...S.sprint, stage: 0, done: [0, 0, 0, 0], startedAt: 0, hooks: [], picked: [], draftIds: [] };
+      saveState(); render();
+    });
+
+    const btnQuickClient = document.getElementById("btnQuickClient");
+    if (btnQuickClient) btnQuickClient.addEventListener("click", () => {
+      UI.mode = "scoreboard"; UI.showAddClient = true; render();
+    });
+
+    const spClient = document.getElementById("spClient");
+    if (spClient) spClient.addEventListener("change", e => {
+      S.sprint.clientId = e.target.value;
+      const cl = clientById(e.target.value);
+      if (cl && cl.offer) S.sprint.offer = cl.offer;
+      saveState(); render();
+    });
+    const spOffer = document.getElementById("spOffer");
+    if (spOffer) spOffer.addEventListener("input", e => { S.sprint.offer = e.target.value; saveState(); });
+    const spAngle = document.getElementById("spAngle");
+    if (spAngle) spAngle.addEventListener("input", e => { S.sprint.angle = e.target.value; saveState(); });
+    const spTag = document.getElementById("spTag");
+    if (spTag) spTag.addEventListener("input", e => { S.sprint.tag = e.target.value.toUpperCase(); saveState(); });
+
+    const btnTargetDone = document.getElementById("btnTargetDone");
+    if (btnTargetDone) btnTargetDone.addEventListener("click", () => {
+      if (!S.sprint.startedAt) { S.sprint.startedAt = Date.now(); startSprintClock(); }
+      S.sprint.done[0] = 1; S.sprint.stage = 1;
+      awardFeet(15, "Target locked"); saveState(); render();
+    });
+
+    const btnGenLocalHooks = document.getElementById("btnGenLocalHooks");
+    if (btnGenLocalHooks) btnGenLocalHooks.addEventListener("click", () => {
+      const c = clientById(S.sprint.clientId) || { area: "Utah", trade: "Home Service" };
+      const city = (c.area || "Utah").split(/[&,]/)[0].trim();
+      const trade = c.trade || "Home Service";
+      const offer = S.sprint.offer || c.offer || "$89 Tune-Up";
+      S.sprint.hooks = HOOK_FORMULAS.map(f => ({ type: f.type, t: f.gen(city, trade, offer) }));
+      S.sprint.picked = [0, 1, 2];
+      S.sprint.done[1] = 1;
+      S.sprint.stage = 2;
+      awardFeet(20, "10 hooks generated");
+      chime("step");
+      saveState(); render();
+    });
+
+    const btnCopyAiPrompt = document.getElementById("btnCopyAiPrompt");
+    if (btnCopyAiPrompt) btnCopyAiPrompt.addEventListener("click", () => {
+      const c = clientById(S.sprint.clientId) || {};
+      const prompt = `Write 15 punchy, plain-English Meta ad hooks (under 12 words each, no hype or emoji) for ${c.name || "a Utah home-service business"} (${c.trade || "home service"} in ${c.area || "Utah"}). Offer: ${S.sprint.offer}. Angle: ${S.sprint.angle}. Return a plain numbered list, one hook per line.`;
+      copyToClipboard(prompt, "AI Hook Prompt copied!");
+    });
+
+    const btnUsePastedHooks = document.getElementById("btnUsePastedHooks");
+    if (btnUsePastedHooks) btnUsePastedHooks.addEventListener("click", () => {
+      const raw = document.getElementById("inPasteHooks").value;
+      const lines = raw.split(/\n+/).map(l => l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+      if (!lines.length) { toast("Paste at least one hook first."); return; }
+      S.sprint.hooks = lines.slice(0, 25).map(t => ({ type: "Custom", t }));
+      S.sprint.picked = [];
+      S.sprint.done[1] = 1;
+      S.sprint.stage = 2;
+      saveState(); render();
+    });
+
+    document.querySelectorAll("[data-pick-hook]").forEach(b => {
+      b.addEventListener("click", () => {
+        const idx = Number(b.dataset.pickHook);
+        const pos = S.sprint.picked.indexOf(idx);
+        if (pos >= 0) S.sprint.picked.splice(pos, 1);
+        else if (S.sprint.picked.length < 3) { S.sprint.picked.push(idx); chime("tick"); }
+        else toast("Pick up to 3 hooks per sprint.");
+        saveState(); render();
+      });
+    });
+
+    const btnDraftPicked = document.getElementById("btnDraftPicked");
+    if (btnDraftPicked) btnDraftPicked.addEventListener("click", () => {
+      const c = clientById(S.sprint.clientId) || {};
+      const area = (c.area || "Utah").split(/[&,]/)[0].trim();
+      const createdIds = [];
+      S.sprint.picked.forEach(idx => {
+        const h = S.sprint.hooks[idx];
+        if (!h) return;
+        const id = nextAdId(c, S.sprint.tag || S.sprint.angle);
+        S.ads.unshift({
+          id,
+          clientId: c.id || "",
+          status: "Drafting",
+          hook: h.t,
+          hookType: h.type || "Custom",
+          angle: S.sprint.angle,
+          offer: S.sprint.offer,
+          badge: S.sprint.offer,
+          primary: `${area} homeowners: book our ${S.sprint.offer} this week with ${c.name || "our local crew"}. Fast service, upfront pricing. Tap ${c.cta || "Get Quote"} to claim a spot.`,
+          headline: `${S.sprint.offer} — Book Today`,
+          tpl: "billboard",
+          focus: 50,
+          photoDataUrl: "",
+          spend: "", impr: "", clicks: "", leads: "", verdict: "",
+          createdAt: Date.now()
+        });
+        createdIds.push(id);
+      });
+      if (createdIds.length) {
+        UI.studio.adId = createdIds[0];
+        S.sprint.draftIds = createdIds;
+        S.sprint.done[2] = 1;
+        S.sprint.stage = 3;
+        awardFeet(createdIds.length * 15, `${createdIds.length} ads drafted`);
+        chime("step");
+        saveState(); render();
+      }
+    });
+
+    // Studio Controls
+    const stAdSelect = document.getElementById("stAdSelect");
+    if (stAdSelect) stAdSelect.addEventListener("change", e => { UI.studio.adId = e.target.value; render(); });
+
+    const btnNextDraft = document.getElementById("btnNextDraft");
+    if (btnNextDraft) btnNextDraft.addEventListener("click", () => {
+      const drafts = S.ads.filter(a => a.status === "Drafting");
+      if (!drafts.length) return;
+      const curIdx = drafts.findIndex(a => a.id === UI.studio.adId);
+      UI.studio.adId = drafts[(curIdx + 1) % drafts.length].id;
+      render();
+    });
+
+    document.querySelectorAll("[data-st-tpl]").forEach(b => {
+      b.addEventListener("click", () => {
+        const ad = adById(UI.studio.adId); if (!ad) return;
+        ad.tpl = b.dataset.stTpl; saveState(); render();
+      });
+    });
+
+    document.querySelectorAll("[data-st-fmt]").forEach(b => {
+      b.addEventListener("click", () => { UI.studio.fmt = b.dataset.stFmt; render(); });
+    });
+
+    const chkSafe = document.getElementById("chkSafeGuide");
+    if (chkSafe) chkSafe.addEventListener("change", e => { UI.studio.safeGuide = e.target.checked; paintStudioCanvas(); });
+
+    [["stHook", "hook"], ["stBadge", "badge"], ["stHeadline", "headline"], ["stPrimary", "primary"]].forEach(([id, field]) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("input", e => {
+        const ad = adById(UI.studio.adId); if (!ad) return;
+        ad[field] = e.target.value; saveState(); paintStudioCanvas();
+      });
+    });
+
+    const stFocus = document.getElementById("stFocus");
+    if (stFocus) stFocus.addEventListener("input", e => {
+      const ad = adById(UI.studio.adId); if (!ad) return;
+      ad.focus = Number(e.target.value); saveState(); paintStudioCanvas();
+    });
+
+    const btnUploadPhoto = document.getElementById("btnUploadPhoto");
+    if (btnUploadPhoto) btnUploadPhoto.addEventListener("click", () => document.getElementById("inStudioPhoto").click());
+
+    const btnClearPhoto = document.getElementById("btnClearStudioPhoto");
+    if (btnClearPhoto) btnClearPhoto.addEventListener("click", () => {
+      const ad = adById(UI.studio.adId); if (!ad) return;
+      ad.photoDataUrl = ""; saveState(); render();
+    });
+
+    const dropZone = document.getElementById("photoDropZone");
+    if (dropZone) {
+      dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("border-orange"); });
+      dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-orange"));
+      dropZone.addEventListener("drop", e => {
+        e.preventDefault(); dropZone.classList.remove("border-orange");
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleStudioPhotoFile(f);
+      });
+    }
+
+    const btnExportOne = document.getElementById("btnExportOne");
+    if (btnExportOne) btnExportOne.addEventListener("click", () => exportStudioPng(false));
+    const btnExportBoth = document.getElementById("btnExportBoth");
+    if (btnExportBoth) btnExportBoth.addEventListener("click", () => exportStudioPng(true));
+
+    // Pipeline Quick Actions
+    document.querySelectorAll("[data-open-studio]").forEach(b => {
+      b.addEventListener("click", () => { UI.studio.adId = b.dataset.openStudio; S.sprint.stage = 3; saveState(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    });
+    document.querySelectorAll("[data-copy-ad]").forEach(b => {
+      b.addEventListener("click", () => {
+        const a = adById(b.dataset.copyAd); if (!a) return;
+        copyToClipboard(`Ad Name: ${a.id}\nHeadline: ${a.headline}\nPrimary Text: ${a.primary}`, `Copied ${a.id} for Ads Manager!`);
+      });
+    });
+    document.querySelectorAll("[data-mark-live]").forEach(b => {
+      b.addEventListener("click", () => {
+        const a = adById(b.dataset.markLive); if (!a) return;
+        a.status = "Live"; awardFeet(30, `${a.id} is Live!`); chime("step"); saveState(); render();
+      });
+    });
+
+    // Scoreboard Events
+    const inCurFee = document.getElementById("inCurFee");
+    if (inCurFee) inCurFee.addEventListener("change", e => { S.settings.currentFee = Math.max(100, num(e.target.value)); saveState(); render(); });
+
+    const btnToggleAddClient = document.getElementById("btnToggleAddClient");
+    if (btnToggleAddClient) btnToggleAddClient.addEventListener("click", () => { UI.showAddClient = !UI.showAddClient; render(); });
+
+    const formAddClient = document.getElementById("formAddClient");
+    if (formAddClient) formAddClient.addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("ncName").value.trim();
+      if (!name) return;
+      const cl = {
+        id: "cli_" + Date.now(),
+        name,
+        code: cleanCode(name),
+        trade: document.getElementById("ncTrade").value.trim() || "Home Service",
+        area: document.getElementById("ncArea").value.trim() || "Utah",
+        fee: Math.max(0, num(document.getElementById("ncFee").value)),
+        offer: document.getElementById("ncOffer").value.trim() || "$89 Tune-Up",
+        phone: document.getElementById("ncPhone").value.trim(),
+        c1: document.getElementById("ncC1").value,
+        c2: document.getElementById("ncC2").value,
+        cta: "Get Quote",
+        checks: {}
+      };
+      S.clients.push(cl);
+      UI.showAddClient = false;
+      awardFeet(100, `Signed ${cl.name}!`);
+      chime("win");
+      saveState(); render();
+    });
+
+    document.querySelectorAll("[data-del-client]").forEach(b => {
+      b.addEventListener("click", () => {
+        const key = "cli:" + b.dataset.delClient;
+        if (UI.armedId !== key) { UI.armedId = key; render(); return; }
+        S.clients = S.clients.filter(c => c.id !== b.dataset.delClient);
+        UI.armedId = ""; saveState(); render();
+      });
+    });
+
+    document.querySelectorAll("[data-cli-chk]").forEach(cb => {
+      cb.addEventListener("change", () => {
+        const cl = clientById(cb.dataset.cliChk); if (!cl) return;
+        cl.checks = cl.checks || {};
+        cl.checks[cb.dataset.chkK] = cb.checked;
+        saveState(); render();
+      });
+    });
+
+    const inTargetCpl = document.getElementById("inTargetCpl");
+    if (inTargetCpl) inTargetCpl.addEventListener("change", e => { S.settings.targetCpl = Math.max(5, num(e.target.value)); saveState(); render(); });
+
+    document.querySelectorAll("[data-ad-stat]").forEach(inp => {
+      inp.addEventListener("change", () => {
+        const a = adById(inp.dataset.adStat); if (!a) return;
+        a[inp.dataset.f] = inp.value === "" ? "" : num(inp.value);
+        saveState(); render();
+      });
+    });
+
+    document.querySelectorAll("[data-log-verdict]").forEach(b => {
+      b.addEventListener("click", () => {
+        const a = adById(b.dataset.logVerdict); if (!a) return;
+        a.verdict = b.dataset.v;
+        awardFeet(b.dataset.v === "Winner" ? 100 : 15, `${a.id}: ${b.dataset.v}`);
+        if (b.dataset.v === "Winner") chime("win");
+        saveState(); render();
+      });
+    });
+
+    document.querySelectorAll("[data-pause-ad]").forEach(b => {
+      b.addEventListener("click", () => {
+        const a = adById(b.dataset.pauseAd); if (!a) return;
+        a.status = "Paused"; saveState(); toast(`Paused ${a.id}`); render();
+      });
+    });
+
+    document.querySelectorAll("[data-mult-ad]").forEach(b => {
+      b.addEventListener("click", () => {
+        const a = adById(b.dataset.multAd); if (!a) return;
+        [
+          { suf: "-IMG", hook: a.hook, tpl: a.tpl === "photo" ? "split" : "photo", angle: a.angle },
+          { suf: "-HOOK", hook: "New hook test for " + a.offer, tpl: a.tpl, angle: a.angle },
+          { suf: "-ANGLE", hook: "New angle test for " + a.offer, tpl: a.tpl, angle: "New Angle" }
+        ].forEach(v => {
+          const nid = a.id + v.suf;
+          if (!adById(nid)) {
+            S.ads.unshift({ ...a, id: nid, status: "Drafting", hook: v.hook, tpl: v.tpl, angle: v.angle, spend: "", impr: "", clicks: "", leads: "", verdict: "", createdAt: Date.now(), isDemo: false });
+          }
+        });
+        saveState();
+        toast(`Created 3 test variants for ${a.id} in Ad Sprint!`);
+        render();
+      });
+    });
+  }
+
+  function handleStudioPhotoFile(file) {
+    if (!file || !file.type.startsWith("image/")) { toast("Please select an image file."); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const ad = adById(UI.studio.adId);
+      if (!ad) return;
+      ad.photoDataUrl = reader.result;
+      if (ad.tpl === "billboard" || ad.tpl === "price") ad.tpl = "photo";
+      saveState(); render();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // ---------- GLOBAL STATIC LISTENERS ----------
+  document.querySelectorAll(".mode-tab").forEach(btn => {
+    btn.addEventListener("click", () => { UI.mode = btn.dataset.mode; render(); });
+  });
+
+  document.getElementById("btnSound").addEventListener("click", () => {
+    S.settings.sound = !S.settings.sound; saveState(); updateTopBar(); chime("tick");
+  });
+
+  document.getElementById("btnTheme").addEventListener("click", () => {
+    S.settings.theme = S.settings.theme === "dark" ? "light" : "dark"; saveState(); updateTopBar();
+  });
+
+  document.getElementById("btnClearDemo").addEventListener("click", () => {
+    S.clients = S.clients.filter(c => !c.isDemo);
+    S.sessions = S.sessions.filter(s => !s.isDemo);
+    S.ads = S.ads.filter(a => !a.isDemo);
+    saveState();
+    toast("Demo data cleared. Ready for real numbers!");
+    render();
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `wasatch-os-backup-${isoDate(new Date())}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast("JSON backup downloaded.");
+  });
+
+  document.getElementById("btnImportJson").addEventListener("click", () => document.getElementById("inImportJson").click());
+  document.getElementById("inImportJson").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const parsed = JSON.parse(r.result);
+        if (!parsed.settings || !Array.isArray(parsed.clients)) throw new Error("Invalid");
+        S = parsed; saveState(); toast("Backup imported!"); render();
+      } catch (err) { toast("That file doesn't look like a Wasatch OS backup."); }
+    };
+    r.readAsText(f);
+    e.target.value = "";
+  });
+
+  document.getElementById("inStudioPhoto").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) handleStudioPhotoFile(f);
+    e.target.value = "";
+  });
+
+  // Keyboard shortcuts (1/2/3 modes, D/O/B call counters)
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.key === "1") { UI.mode = "dial"; render(); }
+    else if (e.key === "2") { UI.mode = "sprint"; render(); }
+    else if (e.key === "3") { UI.mode = "scoreboard"; render(); }
+    else if (UI.mode === "dial") {
+      const k = e.key.toLowerCase();
+      if (k === "d") { e.preventDefault(); bumpCall("dials", e.shiftKey ? -1 : 1); }
+      else if (k === "o") { e.preventDefault(); bumpCall("convos", e.shiftKey ? -1 : 1); }
+      else if (k === "b") { e.preventDefault(); bumpCall("meetings", e.shiftKey ? -1 : 1); }
+    }
+  });
+
+  // Initial Render
+  render();
+  if (S.sprint.startedAt) startSprintClock();
+})();
+</script>
+</body>
+</html>
